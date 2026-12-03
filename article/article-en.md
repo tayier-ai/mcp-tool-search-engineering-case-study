@@ -15,6 +15,7 @@ cover_image: https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-enginee
 - **What I built:** `tool-search-codemode-mcp`, an independent gateway (6 meta-tools) that adds on-demand Skills, self-healing errors, an ordering gate and provider adapters - useful where native deferred loading is not available (local models, cost-optimised APIs, hosts without it).
 - **What I measured:** on a 25-tool catalog, injection 1 shrinks by 21-60 % depending on the provider tokenizer; a local 4B model passed 9/9, DeepSeek passed 7/9, and the three latest small cloud models (`gpt-5.4-nano`, `claude-haiku-5.5`, `gemini-3.8-flash`) passed **45/45 (100 %)** at both `T=0.0` and `T=0.7` — yet at 25 tools the gateway is still *slower* than direct loading.
 - **What I did not do:** test inside a real IDE loop, test at 100+ tools, or compare head-to-head with the native mechanisms.
+- **Direct Links:** [Source Code (`v1.3.0`)](https://github.com/tayier-ai/tool-search-codemode-mcp) · [Release `v1.3.0` (`.whl`)](https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.0) · [Case Study & 7 Reports](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study) · [Comparison Tables (A–F)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md) · [8 Raw JSON Logs (`78` runs)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data)
 
 ---
 
@@ -194,11 +195,31 @@ payload = sdk.build_native_tool_search_payload(mcp_tools, provider="anthropic")
 
 To rerun the experiment (needs Ollama with `bonsai-2:4b` and an OpenRouter key): `python benchmarks/harness/run_final_validation_3x.py`.
 
-## 8. Where to verify everything
+## 8. Where to verify everything (Complete Repository & Report Index)
 
-- Code and tests: https://github.com/tayier-ai/tool-search-codemode-mcp
-- Seven technical reports (`01`–`06` + `08`), comparison tables, 8 raw JSON datasets, 4 diagrams, harness: https://github.com/tayier-ai/mcp-tool-search-engineering-case-study
-- Portfolio & Selected AI Systems (MCP Tool Search Gateway, LLM Security Gateway, Applied AI Deployments): https://www.tayier-ia.fr
+### Repositories & Release
+- **Software Repository (Code, `22` tests, SDK, CLI):** https://github.com/tayier-ai/tool-search-codemode-mcp
+- **GitHub Release `v1.3.0` (`.whl` package):** https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.0
+- **Engineering Case Study Repository (Reports, Tables, Diagrams, Raw JSONs):** https://github.com/tayier-ai/mcp-tool-search-engineering-case-study
+
+### Consolidated Benchmark Tables, Raw JSONs & Reproduction Scripts (`78` LLM Runs)
+- **Consolidated Comparison Tables (`Table A` to `Table F`):** [`benchmarks/comparison-tables.md`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md)
+- **All 8 Unedited Raw JSON Datasets:** [`benchmarks/raw-data/`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data)
+- **Benchmark & Diagram Generation Harness Scripts:**
+  - `3x` Bonsai 4B / DeepSeek campaign: [`run_final_validation_3x.py`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/harness/run_final_validation_3x.py)
+  - `45`-run OpenAI / Anthropic / Google + Temperature campaign: [`run_openrouter_small_models_temp.py`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/harness/run_openrouter_small_models_temp.py)
+
+### All 7 Chronological Technical Reports
+1. [Report 01 — Project Genesis & Raw Context (2026-11-30)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-01.md)
+2. [Report 02 — Verified External Ecosystem Sources (2026-11-30)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-02.md)
+3. [Report 03 — Baseline V1 Report on Qwen 1.5B (2026-12-02)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-03.md)
+4. [Report 04 — Multi-Model Comparison V1: Qwen 1.5B vs Bonsai 4B vs DeepSeek (2026-12-02)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-04.md)
+5. [Report 05 — Injection-by-Injection Observation, Failure Root Causes & v1.3.0 Fixes (2026-12-02)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-05.md)
+6. [Report 06 — Final `3x` Validation on Bonsai 4B & DeepSeek Chat with Skill Gate (2026-12-02)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-06.md)
+7. [Report 08 — Cross-Provider Small Cloud Models (`gpt-5.4-nano`, `claude-haiku-5.5`, `gemini-3.8-flash`) & Temperature `0.0` vs `0.7` (2026-12-03)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-08.md)
+
+### Portfolio
+- **Portfolio & Selected AI Systems (MCP Tool Search Gateway, LLM Security Gateway, Applied AI Deployments):** https://www.tayier-ia.fr
 
 ---
 
