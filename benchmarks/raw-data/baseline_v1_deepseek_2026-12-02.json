@@ -1,0 +1,146 @@
+{
+  "model": "deepseek/deepseek-chat",
+  "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+  "tests": {
+    "A_classic_25": {
+      "turns": [
+        {
+          "turn": 1,
+          "prompt_tokens": 2563,
+          "eval_tokens": 34,
+          "latency_ms": 2002,
+          "tool_calls": [
+            {
+              "id": "call_a34f5eeaeb584fbc8e110ba6",
+              "name": "billing_get_invoice_status",
+              "arguments": {
+                "invoice_id": "INV-2026-042",
+                "mode": "check"
+              }
+            }
+          ],
+          "content": ""
+        },
+        {
+          "turn": 2,
+          "prompt_tokens": 2643,
+          "eval_tokens": 20,
+          "latency_ms": 1775,
+          "tool_calls": [],
+          "content": "The payment status for invoice **INV-2026-042** is **PAID**."
+        }
+      ],
+      "cum_prompt": 5206,
+      "cum_eval": 54,
+      "ms": 3777,
+      "valid": true
+    },
+    "C_gateway_6": {
+      "turns": [
+        {
+          "turn": 1,
+          "prompt_tokens": 1015,
+          "eval_tokens": 26,
+          "latency_ms": 966,
+          "tool_calls": [
+            {
+              "id": "call_9c24aa3e0d444ddcae2b5081",
+              "name": "tool_search_discover",
+              "arguments": {
+                "query": "billing",
+                "limit": 1
+              }
+            }
+          ],
+          "content": ""
+        },
+        {
+          "turn": 2,
+          "prompt_tokens": 1102,
+          "eval_tokens": 80,
+          "latency_ms": 1910,
+          "tool_calls": [
+            {
+              "id": "call_5cc1668f21d24ffb8b9994ac",
+              "name": "tool_search_invoke",
+              "arguments": {
+                "server_id": "billing",
+                "tool_name": "billing_get_invoice_status",
+                "arguments": {
+                  "invoice_id": "INV-2026-042"
+                }
+              }
+            }
+          ],
+          "content": "I found the billing tool that can check the payment status of an invoice. I will now use it to check the status of invoice INV-2026-"
+        },
+        {
+          "turn": 3,
+          "prompt_tokens": 1228,
+          "eval_tokens": 20,
+          "latency_ms": 1725,
+          "tool_calls": [],
+          "content": "The payment status of invoice **INV-2026-042** is **PAID**."
+        }
+      ],
+      "cum_prompt": 3345,
+      "cum_eval": 126,
+      "ms": 4601,
+      "valid": true
+    },
+    "D_gateway_skills": {
+      "turns": [
+        {
+          "turn": 1,
+          "prompt_tokens": 1027,
+          "eval_tokens": 28,
+          "latency_ms": 956,
+          "tool_calls": [
+            {
+              "id": "call_c482b9661276456aa91b306c",
+              "name": "tool_search_discover",
+              "arguments": {
+                "query": "billing",
+                "server_filter": "billing"
+              }
+            }
+          ],
+          "content": ""
+        },
+        {
+          "turn": 2,
+          "prompt_tokens": 1135,
+          "eval_tokens": 47,
+          "latency_ms": 2630,
+          "tool_calls": [
+            {
+              "id": "call_7c3bfe93d28741e7a5730cf5",
+              "name": "tool_search_invoke",
+              "arguments": {
+                "server_id": "billing",
+                "tool_name": "billing_get_invoice_status",
+                "arguments": {
+                  "invoice_id": "INV-2026-042"
+                }
+              }
+            }
+          ],
+          "content": ""
+        },
+        {
+          "turn": 3,
+          "prompt_tokens": 1230,
+          "eval_tokens": 1,
+          "latency_ms": 1214,
+          "tool_calls": [],
+          "content": ""
+        }
+      ],
+      "cum_prompt": 3392,
+      "cum_eval": 76,
+      "ms": 4800,
+      "read_skill": false,
+      "valid": false
+    }
+  }
+}

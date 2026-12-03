@@ -1,0 +1,67 @@
+{
+  "turns": [
+    {
+      "turn": 1,
+      "prompt_tokens": 1007,
+      "eval_tokens": 110,
+      "latency_ms": 25422,
+      "tool_calls": [
+        {
+          "name": "tool_search_discover",
+          "arguments": {
+            "query": "billing invoice payment status"
+          }
+        }
+      ],
+      "content": ""
+    },
+    {
+      "turn": 2,
+      "prompt_tokens": 1176,
+      "eval_tokens": 68,
+      "latency_ms": 7870,
+      "tool_calls": [
+        {
+          "name": "tool_search_read_skill",
+          "arguments": {
+            "uri": "skill://billing/tools/billing_get_invoice_status"
+          }
+        }
+      ],
+      "content": ""
+    },
+    {
+      "turn": 3,
+      "prompt_tokens": 1288,
+      "eval_tokens": 112,
+      "latency_ms": 10369,
+      "tool_calls": [
+        {
+          "name": "tool_search_invoke",
+          "arguments": {
+            "server_id": "billing",
+            "tool_name": "billing_get_invoice_status",
+            "arguments": {
+              "invoice_id": "INV-2026-042"
+            }
+          }
+        }
+      ],
+      "content": ""
+    },
+    {
+      "turn": 4,
+      "prompt_tokens": 1437,
+      "eval_tokens": 65,
+      "latency_ms": 10394,
+      "tool_calls": [],
+      "content": "The payment status for invoice INV-2026-042 is **PAID**."
+    }
+  ],
+  "cum_prompt": 4908,
+  "cum_eval": 355,
+  "ms": 54055,
+  "read_skill": true,
+  "invoked": true,
+  "valid": true
+}

@@ -1,0 +1,207 @@
+---
+title: "Building an MCP Tool Search Gateway: What Three LLMs Taught Me About Context, Discovery and Orchestration"
+published: false
+description: "Why I built a vendor-neutral MCP gateway next to the native tool-search features of Anthropic, OpenAI and Antigravity - with the injection-by-injection traces, the failures, the fixes, and the limits."
+tags: mcp, ai, agents, opensource
+cover_image: https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/images/cover_article_25_v1_2026-12-02.jpg
+---
+
+> I did not build another MCP server to add more tools. I built a gateway so that connecting more tools does not mean consuming more context - then I tested it on three LLMs to find out where it breaks. This article keeps the failures in.
+
+**In one minute**
+
+- **Problem:** every MCP tool schema normally lands in the prompt on turn 1.
+- **What exists:** Anthropic, OpenAI and Google Antigravity already ship native deferred tool loading. If you live on one of those stacks, use it.
+- **What I built:** `tool-search-codemode-mcp`, an independent gateway (6 meta-tools) that adds on-demand Skills, self-healing errors, an ordering gate and provider adapters - useful where native deferred loading is not available (local models, cost-optimised APIs, hosts without it).
+- **What I measured:** on a 25-tool catalog, injection 1 shrinks by 21-60 % depending on the provider tokenizer; a local 4B model passed 9/9, DeepSeek passed 7/9, and the three latest small cloud models (`gpt-5.4-nano`, `claude-haiku-5.5`, `gemini-3.8-flash`) passed **45/45 (100 %)** at both `T=0.0` and `T=0.7` — yet at 25 tools the gateway is still *slower* than direct loading.
+- **What I did not do:** test inside a real IDE loop, test at 100+ tools, or compare head-to-head with the native mechanisms.
+
+---
+
+## 1. Why this exists
+
+I run several MCP servers across IDEs and my own agent backends. Each server contributes its `tools/list` JSON schemas, and every schema is typically injected at **Injection 1** - the first prompt - before the model has even read the user's request. On the 25-tool catalog used here, injection 1 costs roughly 1,600-2,600 prompt tokens (system prompt and task included), resent on every turn of the loop.
+
+Anthropic quantifies the same problem at larger scale in its engineering post *Advanced tool use* (24 Nov 2025): 58 tools ≈ 55K tokens before the conversation starts, a traditional load of ~77K tokens versus ~8.7K with tool search (an 85 % reduction), and tool-selection accuracy on their MCP evaluation going from 49 % to 74 % (Opus 4) and 79.5 % to 88.1 % (Opus 4.5). Source: https://www.anthropic.com/research/advanced-tool-use
+
+So the problem is real and documented. Yet there is a second, deeper reason many engineering teams still hesitate to ship AI agents into everyday software production: **reliability seems to depend on fragile prompt engineering**. If an agent only works when a specialist writes a 30-line structured prompt on every turn, ordinary users cannot pilot it in plain natural language, and it cannot act as a dependable software component.
+
+The goal of this project is **Context Engineering over user Prompt Engineering**: shifting behavioral control out of brittle user prompts and into structured, versioned runtime context (compact MCP tool contracts, on-demand `SKILL.md` rules, explicit `next_action` directives, and self-healing error feedback). When the runtime supplies clear, step-by-step context at every injection, a user can type one plain sentence — *"Check the payment status of invoice INV-2026-042"* — and even a small local `4B` model can execute predictably.
+
+The question I still had to answer honestly was: *why build anything, if the vendors already solved deferred loading?*
+
+## 2. Why not just use the native solutions
+
+| Stack | Native mechanism | Verified how | My advice |
+| :--- | :--- | :--- | :--- |
+| Anthropic API | `defer_loading: true` + Tool Search Tool (regex / BM25) | Read the Anthropic post above | **Use it** on pure Anthropic stacks |
+| Google Antigravity | Lazy tool loading is the **default**; `eager` opt-in per tool; schema read on demand, then `call_mcp_tool` | Read https://antigravity.google/docs/mcp | **Use it** inside Antigravity |
+| OpenAI Responses API | `tool_search` + `defer_loading: true` on functions, namespaces, and MCP servers (`gpt-5.4` and later) | Read https://developers.openai.com/api/docs/guides/tools-tool-search/ | **Use it** on pure OpenAI (`gpt-5.4+`) stacks |
+| Local models (Ollama, vLLM), OpenRouter-class APIs, MCP hosts without lazy loading | Nothing I could rely on | My own setup | **This is the gap I built for** |
+
+Earlier drafts of this article claimed that IDEs "load everything upfront". For Antigravity that is **wrong** - I removed it.
+
+What the gateway adds on top of discovery (these are what I tested; I did **not** test whether the native mechanisms already do some of them):
+
+1. **Skills attached to tools, loaded on demand** (`tool_search_read_skill`), so procedural rules do not sit inside `tools/list`.
+2. **Self-healing errors**: an unknown server/tool returns the top-3 candidates with their arguments, not a dead end.
+3. **`next_action` guidance**: each discovery answer tells the model what to call next.
+4. **An ordering gate**: `invoke` is refused until the tool's skill was read.
+5. **Provider adapters**: the same MCP catalog can be turned into native Anthropic / OpenAI `defer_loading` payloads.
+6. **Code Mode**: multi-tool Python scripts validated by AST. This is *not* a new idea - Anthropic's post also covers *Programmatic Tool Calling*. My only claim is that mine is provider-neutral and runs locally.
+
+## 3. Architecture and the injection lifecycle
+
+```text
+ MCP servers (tools, schemas, resources, skills)
+            |
+            v
+ +--------------------------------------------+
+ |  tool-search-codemode-mcp gateway          |
+ |  6 tools: discover, read_skill, invoke,    |
+ |  inspect_workflow, code_mode_execute,      |
+ |  get_pipelines                             |
+ +--------------------------------------------+
+     |                 |                 |
+ MCP clients      local models       cloud APIs
+ (IDE/desktop)    (Ollama/vLLM)      (native defer_loading payloads)
+```
+
+Code layout (Clean Architecture, one use case per file): `core/domain` (entities, ports), `core/application` (discover, read skill, invoke, inspect workflow, code mode, build deferred payload, init workspace), `core/infrastructure` (catalog scanner, stdio proxy, AST sandbox adapter), entry points `canal_mcp` (stdio server) and `canal_sdk_cli` (SDK + CLI). 23 source files, 1,910 lines.
+
+**An "injection" is one request sent to the LLM.** The conversation history is resent each time, so every injection is larger than the previous one. The cycle ends at the first injection where the model answers in text with no tool call.
+
+![Real injection-by-injection trace](https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/diagrams/fig_01_real_sequence_bonsai_config_d.png)
+
+This is a **real trace** (`bonsai-2:4b`, Config D, run 1 of 3, from `final_validation_3x_2026-12-02.json`):
+
+| Injection | Prompt tokens | What the LLM receives | What the LLM answers | What the gateway returns |
+| :---: | :---: | :--- | :--- | :--- |
+| 1 | 1,104 | System prompt, the user task, **6 gateway tool schemas** (not the 25) | `tool_search_discover(query="invoice payment status INV-2026-042")` | 5 hits, `total_indexed_tools: 25`, and `next_action: "Call ONLY tool_search_read_skill first. Do NOT call invoke in the same turn."` |
+| 2 | 1,572 | Injection 1 + the discover result | `tool_search_read_skill(uri="mcp://skills/billing")` | The skill rule ("pass invoice_id as INV-YYYY-NNN") and `next_action` to call `tool_search_invoke` |
+| 3 | 1,827 | Injection 2 + the skill text | `tool_search_invoke(billing, billing_get_invoice_status, {invoice_id: "INV-2026-042"})` | The gate passes (skill was read) → proxy call → `{status: PAID, amount_eur: 1240.0}` |
+| 4 | 2,021 | Injection 3 + the tool result | Text: "The payment status of INV-2026-042 is **PAID** ... 1,240.00 EUR" | *End of cycle - no tool call* |
+
+Config C is the same without step 2 (3 injections). Config A has no gateway at all: the 25 schemas are in injection 1 and the model calls the tool directly (2 injections).
+
+## 4. What it looks like when it fails, and the fix
+
+![qwen before and after](https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/diagrams/fig_02_qwen_before_after.png)
+
+Baseline (`qwen2.5:1.5b`, Config C): at injection 1 the model **skipped discover and guessed** `invoke(billing, "invoice_status", {invoice_number})`. The gateway returned a raw error; at injection 2 the model gave up in plain text. Task not validated.
+
+Reading it injection by injection, the causes were in the gateway, not only in the model:
+
+1. A raw error is a dead end for a small model → **`TOOL_NOT_FOUND_RECOVERY`** returns top-3 candidates with `required_args`, `inputSchema` and `skill_uri`.
+2. Tool descriptions were not directive → rewritten as action text ("never guess tool names").
+3. After `discover`, the model did not know what to do (an intermediate run asked the user for an `invoice_id` that was already in the request) → **`next_action`**.
+4. Skill order was only a suggestion (DeepSeek skipped `read_skill`) → opt-in **`SKILL_READ_REQUIRED` gate** (`enforce_skill_read=True`).
+
+A fifth finding was a bug in my own harness: the skill tool takes `uri`, my runner assumed `skill_uri`. The gate exposed it on the first run. After the fixes, `qwen2.5:1.5b` passes Config C (3 injections) but still fails Config D - I read that as a capacity floor for two-hop orchestration at 1.5B and stopped forcing it.
+
+## 5. Results
+
+**Injection 1 cost, 25 tools, measured by the provider tokenizer** (prompt tokens, system prompt and task included in all configs):
+
+![Injection 1 tokens](https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/diagrams/fig_03_injection1_tokens_measured.png)
+
+| Model | A: 25 tools | C: gateway | Reduction |
+| :--- | :---: | :---: | :---: |
+| qwen2.5:1.5b (baseline) | 1,647 | 765 | -54 % |
+| bonsai-2:4b (baseline) | 2,327 | 996 | -57 % |
+| deepseek-chat (baseline) | 2,563 | 1,015 | -60 % |
+| bonsai-2:4b (v1.3.0, 3x) | 1,924 | 1,089 | -43 % |
+| deepseek-chat (v1.3.0, 3x) | 2,232-2,582 | 1,102-1,352 | -39 % to -57 % (varies by run) |
+
+The v1.3.0 gateway is heavier than the baseline gateway because the tool descriptions and `next_action` text are longer. That is a real cost of the fixes.
+
+**Whole-task results, final campaign (3 repeats per cell, 25-tool catalog, one task):**
+
+| Model | Config | Pass | Strict order | Injections (avg) | Prompt tokens (avg per run, all injections) | Latency (avg) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| bonsai-2:4b | A | 3/3 | 3/3 | 2.0 | 4,005 | 32.8 s |
+| bonsai-2:4b | C | 3/3 | 3/3 | 3.0 | 4,412 | 48.0 s |
+| bonsai-2:4b | D | 3/3 | 3/3 | 4.0 | 6,518 | 50.5 s |
+| deepseek-chat | A | 3/3 | 3/3 | 2.0 | 4,666 | 2.6 s |
+| deepseek-chat | C | 3/3 | 3/3 | 3.0 | 4,604 | 3.4 s |
+| deepseek-chat | D | 1/3 | 2/3 | 3.7 | 5,442 | 5.2 s |
+
+The two DeepSeek D failures: once it emitted `read_skill` and `invoke` **in the same turn** (order 1,2,2); once it followed 1,2,3 correctly but the API returned an empty one-token final message.
+
+**The honest reading (and what model size changed):**
+- **Structured context lets small models act like software components — above a capacity floor:** Under structured `next_action` and Skills guidance, `bonsai-2:4b` (a small 4B model running locally on CPU) passed **9/9 (100%)** from a single plain-language user sentence, strictly respecting `discover -> read_skill -> invoke` 3/3 times. Meanwhile, `qwen2.5:1.5b` recovered on 1-hop (`discover -> invoke`) once `next_action` was added, showing that moving prompt structure into MCP context reduces user prompt burden — while still revealing a capacity floor below `4B` for 2-hop Skills, and intra-turn parallelism edge cases on `deepseek-chat`.
+- **Injection 1 is much cheaper, but the *total* is not:** The gateway adds a round trip, and the 6 meta-tool schemas are resent on every turn. At 25 tools, C used 4,604 vs 4,666 prompt tokens on DeepSeek and was slower (3.4 s vs 2.6 s). On Bonsai the first A run (74 s) includes cold model loading, which inflates A's average; C and D were still slower than A.
+
+### Cross-provider test on the latest small cloud models + temperature (`T=0.0` vs `T=0.7`)
+
+To verify whether this architecture works consistently across major cloud labs' **newest low-cost small models**—and whether temperature `0.7` breaks tool orchestration—I ran a **45-run campaign** via OpenRouter (`3` repeats per cell, same 25-tool catalog and `BenchProxy` stub, `SKILL_READ_REQUIRED` gate enabled in D):
+
+![Cross-provider small cloud models benchmark](https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/diagrams/fig_04_cross_provider_small_models.png)
+
+| Model | Inj-1 A → C | Pass A (`T=0.0`) | Pass C (`T=0.0` / `T=0.7`) | Pass D (`T=0.0` / `T=0.7`, strict `1→2→3`) | Mean latency A / C / D (`T=0.0`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `openai/gpt-5.4-nano` | `798` → `631` (`-20.9%`) | **3/3** | **3/3** / **3/3** | **3/3** / **3/3** | `1.6 s` / `2.4 s` / `2.8 s` |
+| `anthropic/claude-haiku-5.5` | `2,742` → `1,667` (`-39.2%`) | **3/3** | **3/3** / **3/3** | **3/3** / **3/3** | `1.3 s` / `2.3 s` / `3.3 s` |
+| `google/gemini-3.8-flash` | `986` → `715` (`-27.5%`) | **3/3** | **3/3** / **3/3** | **3/3** / **3/3** | `3.7 s` / `9.9 s` / `8.2 s` |
+
+What this 45-run cross-provider campaign actually proved:
+1. **45 / 45 (`100%`) strict `discover -> read_skill -> invoke` compliance:** `recovery_triggers=0` and `skill_gate_blocks=0` across all three providers (`T=0.0` and `T=0.7`). Well-structured MCP context enabled even small nano/haiku/flash models to behave predictably from a plain-language prompt.
+2. **Temperature `0.0` vs `0.7` had zero impact on tool accuracy here, only minor output variance:** All `18/18` runs at `T=0.7` succeeded with exact tool names and parameters; `google/gemini-3.8-flash` emitted slightly more completion tokens at `T=0.7` (`380` vs `309` in C; `504` vs `469` in D), while `claude-haiku-5.5` was virtually identical. Still, `T=0.0–0.2` remains standard practice in production to minimize variance.
+3. **Tokenizer differences matter for FinOps:** On the exact same 25-tool JSON, Injection 1 costs `798` tokens on OpenAI, `986` on Google, and `2,742` on Anthropic. And at 25 tools, cumulative prompt tokens over 3 turns are still higher in Gateway mode than direct A (`2,827` vs `1,665` on OpenAI; `6,362` vs `5,591` on Anthropic; `3,083` vs `2,120` on Google), confirming that gateway ROI begins at larger catalogs (`50–200+` tools) or Skills governance.
+
+## 6. Hard questions
+
+**Is the code real, or hard-coded?** The gateway is real code: 23 source files, 22 tests (`22 passed`). **But the benchmark target is a deterministic stub** (`BenchProxy` returns `PAID` for `INV-2026-042`) over a **synthetic 25-tool catalog**; the LLM calls (Ollama, OpenRouter) are real. Tests that call real MCP servers over stdio exist (`test_gateway_can_discover_and_invoke_server_absent_from_slim_mcp_json`, `test_codemode_live_bridge_chains_search_workflow_invoke`) but run only inside my monorepo (7 tests are skipped in the standalone repo).
+
+**Does it work in Antigravity / Cursor / Claude Desktop?** Not verified. The harness calls the use cases directly with Ollama/OpenRouter. The stdio contract is covered by unit tests, not by a real IDE agent loop.
+
+**Is N=3 on one task a benchmark?** No. It is an engineering experiment: enough to find and fix failure modes, not enough to generalise.
+
+**Does it save money at scale?** Unknown. Injection 1 shrinks; the gateway footprint is fixed while a classic catalog grows, but I did not measure beyond 25 tools.
+
+**Is Code Mode a sandbox?** No. AST validation plus a restricted namespace (no `import`, no `eval`/`exec`/`open`/`getattr`, dunder access blocked, only `json`/`math`/`re`/`mcp`, 120 s timeout). For untrusted multi-tenant code you still need Docker, seccomp or gVisor.
+
+**Was it built with AI coding agents?** Yes—I defined the Clean Architecture boundaries, protocol contracts, and evaluation criteria, used AI coding agents to accelerate implementation and test iterations, and verified every claim directly with pytest and 78 raw JSON eval runs. The reason to trust it is not my word: the tests, raw JSON logs, and harness scripts are published so anyone can inspect and rerun them.
+
+**Does the gate stop parallel calls?** No. If a model emits `read_skill` and `invoke` in the same turn, `read_skill` runs first in the loop and unlocks `invoke`. Real enforcement needs a per-turn acknowledgement; not implemented.
+
+**What about `temperature`?** In the local/DeepSeek `3x` series, `deepseek/deepseek-chat` ran at `temperature=0.0` (yet still showed 1 parallel turn and 1 empty 1-token stop across 3 runs) while `bonsai-2:4b` used Ollama's default temperature. In the follow-up OpenRouter 45-run benchmark comparing `T=0.0` vs `T=0.7` directly on `gpt-5.4-nano`, `claude-haiku-5.5`, and `gemini-3.8-flash`, **45/45** runs passed with strict ordering—proving that structured MCP context handles `T=0.7` cleanly on modern small models, while `T=0.0` alone does not guarantee determinism on every cloud endpoint.
+
+## 7. Who it is for and how to try it
+
+| You are | Use it for |
+| :--- | :--- |
+| A developer on an IDE or coding agent whose host lacks lazy loading | Keep daily servers loaded, discover the rest on demand (not verified in an IDE loop) |
+| An engineer building agents on local models or cost-optimised APIs | Progressive discovery + skills + error recovery in the agent loop |
+| A backend targeting Anthropic or OpenAI natively | The SDK adapter that emits their `defer_loading` payloads from your MCP catalog |
+
+```bash
+git clone https://github.com/tayier-ai/tool-search-codemode-mcp
+cd tool-search-codemode-mcp
+pip install -e .
+pytest tests -q
+mcp-tool-search init --target . --client all --command python
+mcp-tool-search ping
+```
+
+```python
+from canal_sdk_cli.sdk import ToolSearchCodeModeSdk
+
+sdk = ToolSearchCodeModeSdk(enforce_skill_read=True)
+hits = sdk.search_tools("invoice payment status", limit=3)
+payload = sdk.build_native_tool_search_payload(mcp_tools, provider="anthropic")
+```
+
+To rerun the experiment (needs Ollama with `bonsai-2:4b` and an OpenRouter key): `python benchmarks/harness/run_final_validation_3x.py`.
+
+## 8. Where to verify everything
+
+- Code and tests: https://github.com/tayier-ai/tool-search-codemode-mcp
+- Seven technical reports (`01`–`06` + `08`), comparison tables, 8 raw JSON datasets, 4 diagrams, harness: https://github.com/tayier-ai/mcp-tool-search-engineering-case-study
+- Portfolio & Selected AI Systems (MCP Tool Search Gateway, LLM Security Gateway, Applied AI Deployments): https://www.tayier-ia.fr
+
+---
+
+**About the author:** I am **Tayier**, an Applied AI & Forward Deployed Software Engineer focused on production LLM systems, MCP orchestration, evals, and AI security guardrails (Python/FastAPI, React/TypeScript, Docker, local Ollama & multi-provider APIs). Always happy to compare notes with engineering teams or explore Applied AI / Forward Deployed Engineer opportunities—reach out via [tayier-ia.fr](https://www.tayier-ia.fr) or [GitHub (@tayier-ai)](https://github.com/tayier-ai).
+
+If you run this gateway on another host or model, open an issue and tell me where it breaks.

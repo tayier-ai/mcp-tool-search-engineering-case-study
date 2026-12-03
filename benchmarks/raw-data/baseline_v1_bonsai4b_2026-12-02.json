@@ -1,0 +1,87 @@
+{
+  "model": "bonsai-2:4b",
+  "tests": {
+    "A_classic_25": {
+      "turns": [
+        {
+          "turn": 1,
+          "prompt_tokens": 2327,
+          "eval_tokens": 162,
+          "latency_ms": 88525,
+          "tool_calls": [
+            {
+              "name": "billing_get_invoice_status",
+              "arguments": {
+                "invoice_id": "INV-2026-042",
+                "mode": "read"
+              }
+            }
+          ],
+          "content": ""
+        },
+        {
+          "turn": 2,
+          "prompt_tokens": 2527,
+          "eval_tokens": 68,
+          "latency_ms": 7696,
+          "tool_calls": [],
+          "content": "The payment status for invoice INV-2026-042 is **PAID**."
+        }
+      ],
+      "cum_prompt": 4854,
+      "cum_eval": 230,
+      "ms": 96221,
+      "valid": true
+    },
+    "C_gateway_6": {
+      "turns": [
+        {
+          "turn": 1,
+          "prompt_tokens": 996,
+          "eval_tokens": 94,
+          "latency_ms": 39288,
+          "tool_calls": [
+            {
+              "name": "tool_search_discover",
+              "arguments": {
+                "query": "billing invoice payment status"
+              }
+            }
+          ],
+          "content": ""
+        },
+        {
+          "turn": 2,
+          "prompt_tokens": 1134,
+          "eval_tokens": 132,
+          "latency_ms": 11144,
+          "tool_calls": [
+            {
+              "name": "tool_search_invoke",
+              "arguments": {
+                "server_id": "billing",
+                "tool_name": "billing_get_invoice_status",
+                "arguments": {
+                  "invoice_id": "INV-2026-042"
+                }
+              }
+            }
+          ],
+          "content": ""
+        },
+        {
+          "turn": 3,
+          "prompt_tokens": 1303,
+          "eval_tokens": 62,
+          "latency_ms": 12676,
+          "tool_calls": [],
+          "content": "The payment status for invoice INV-2026-042 is **PAID**."
+        }
+      ],
+      "cum_prompt": 3433,
+      "cum_eval": 288,
+      "ms": 63108,
+      "valid": true
+    }
+  }
+}

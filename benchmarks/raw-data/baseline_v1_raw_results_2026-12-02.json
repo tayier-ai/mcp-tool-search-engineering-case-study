@@ -1,0 +1,78 @@
+{
+  "model": "qwen2.5:1.5b",
+  "prompt": "Check the payment status of invoice INV-2026-042 using the billing tool.",
+  "tests": {
+    "A_classic_25": {
+      "turns": [
+        {
+          "turn": 1,
+          "prompt_tokens": 1647,
+          "eval_tokens": 32,
+          "latency_ms": 12534,
+          "tool_calls": [
+            {
+              "name": "billing_get_invoice_status",
+              "arguments": {
+                "invoice_id": "INV-2026-042"
+              }
+            }
+          ],
+          "content": ""
+        },
+        {
+          "turn": 2,
+          "prompt_tokens": 1718,
+          "eval_tokens": 20,
+          "latency_ms": 3046,
+          "tool_calls": [],
+          "content": "The payment status of invoice INV-2026-042 is PAID."
+        }
+      ],
+      "cum_prompt_tokens": 3365,
+      "cum_eval_tokens": 52,
+      "total_latency_ms": 15580,
+      "task_validated": true
+    },
+    "C_gateway_6": {
+      "turns": [
+        {
+          "turn": 1,
+          "prompt_tokens": 765,
+          "eval_tokens": 57,
+          "latency_ms": 6298,
+          "tool_calls": [
+            {
+              "name": "tool_search_invoke",
+              "arguments": {
+                "server_id": "billing",
+                "tool_name": "invoice_status",
+                "arguments": {
+                  "invoice_number": "INV-2026-042"
+                },
+                "timeout_sec": 30
+              }
+            }
+          ],
+          "content": ""
+        },
+        {
+          "turn": 2,
+          "prompt_tokens": 886,
+          "eval_tokens": 47,
+          "latency_ms": 3892,
+          "tool_calls": [],
+          "content": "It seems there was an issue with the tool or the arguments provided. The tool 'tool_search_invoke' was not found or the arguments were not correctly formatted. Please ensure that the tool name and arguments are correct and try again."
+        }
+      ],
+      "cum_prompt_tokens": 1651,
+      "cum_eval_tokens": 104,
+      "total_latency_ms": 10190,
+      "invoked_target_tool": false,
+      "task_validated": false
+    },
+    "D_gateway_skills": {
+      "skipped": true,
+      "reason": "A_valid=True, C_valid=False"
+    }
+  }
+}

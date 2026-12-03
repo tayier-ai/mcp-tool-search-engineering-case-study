@@ -1,0 +1,35 @@
+{
+  "model": "qwen2.5:1.5b",
+  "v130_test_c": {
+    "turns": [
+      {
+        "turn": 1,
+        "prompt_tokens": 720,
+        "eval_tokens": 30,
+        "ms": 8203,
+        "tool_calls": [
+          {
+            "index": 0,
+            "name": "tool_search_discover",
+            "arguments": {
+              "query": "payment status",
+              "server_filter": "billing"
+            }
+          }
+        ],
+        "content": ""
+      },
+      {
+        "turn": 2,
+        "prompt_tokens": 793,
+        "eval_tokens": 40,
+        "ms": 3440,
+        "tool_calls": [],
+        "content": "The payment status of invoice INV-2026-042 can be checked using the `billing_get_invoice_status` tool. Please provide the `invoice_id` for this invoice."
+      }
+    ],
+    "cum_prompt": 1513,
+    "ms": 11643,
+    "valid": false
+  }
+}
