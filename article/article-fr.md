@@ -168,7 +168,7 @@ Ce que ce test réel à 411 outils prouve :
 
 ## 6. Questions dures
 
-**Le code est-il réel, ou codé en dur ?** La passerelle est du vrai code : 23 fichiers source, 22 tests (`22 passed`). Les 78 premiers runs (`25` outils) utilisaient une cible simulée déterministe (`BenchProxy`) pour isoler l'orchestration ; les **12 runs suivants sur `44` vrais serveurs / `411` vrais outils** (`real_411_fleet_benchmark_2026-12-04.json`) ont exécuté un **vrai serveur MCP enfant en `stdio` JSON-RPC 2.0** (`10-code-splitter-auditor.code_splitter_ping`) sans aucun stub.
+**Le code est-il réel, ou codé en dur ?** La passerelle est du vrai code : 23 fichiers source, `22` tests collectés (`22 passed` dans le monorepo, `15 passed, 7 skipped` dans le dépôt public autonome car 7 tests d'intégration ciblent la flotte complète du workspace). Les 78 premiers runs principaux (`25` outils, plus 1 pré-test isolé `qwen2.5:1.5b` Config C) utilisaient une cible simulée déterministe (`BenchProxy`) pour isoler l'orchestration ; les **12 runs suivants sur `44` vrais serveurs / `411` vrais outils** (`real_411_fleet_benchmark_2026-12-04.json` : `11` complétés + `1` échec `HTTP 400` sur Gemini direct) ont exécuté un **vrai serveur MCP enfant en `stdio` JSON-RPC 2.0** (`10-code-splitter-auditor.code_splitter_ping`) sans aucun stub.
 
 **Ça marche dans Antigravity / Cursor / Claude Desktop ?** Partiellement vérifié : j'ai testé localement de bout en bout la commande `stdio` exacte de `mcp_config.json` d'Antigravity (`initialize`, `tools/list`, `skills/list`, `discover`, `read_skill`, `invoke`, `code_mode_execute` sur les 411 outils) et mesuré le cache Antigravity (`54/55` serveurs configurés = `513 189` octets / `498` outils). Le test dans une boucle interactive d'interface Cursor/Claude Desktop reste non vérifié.
 
@@ -214,19 +214,20 @@ Pour rejouer l'expérience (Ollama avec `bonsai-2:4b` et une clé OpenRouter req
 ## 8. Où tout vérifier (Index Complet des Dépôts et Rapports)
 
 ### Dépôts & Release
-- **Dépôt Logiciel (Code, `22` tests, SDK, CLI) :** https://github.com/tayier-ai/tool-search-codemode-mcp
+- **Dépôt Logiciel (Code, `15 passed, 7 skipped` autonome / `22 passed` monorepo, SDK, CLI) :** https://github.com/tayier-ai/tool-search-codemode-mcp
 - **GitHub Release `v1.3.0` (paquet `.whl`) :** https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.0
 - **Dépôt Étude de Cas (Rapports, Tableaux, Diagrammes, JSON bruts) :** https://github.com/tayier-ai/mcp-tool-search-engineering-case-study
 
 ### Tableaux Consolidés, Données JSON Brutes & Scripts (`90` Exécutions LLM)
 - **Tableaux Comparatifs Consolidés (`Table A` à `Table G`) :** [`benchmarks/comparison-tables.md`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md)
-- **Les 9 Fichiers JSON Bruts Non Modifiés :** [`benchmarks/raw-data/`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data)
+- **Les 9 Fichiers JSON Bruts Non Modifiés :** [`benchmarks/raw-data/`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data) (`78` runs principaux sur 25 outils incluant la campagne température de `45` runs, `+ 1` pré-test isolé `qwen2.5:1.5b` Config C, `+ 12` tentatives sur 411 vrais outils = `91` entrées enregistrées)
 - **Scripts de Banc d'Essai & Diagrammes :**
   - Campagne `3x` Bonsai 4B / DeepSeek : [`run_final_validation_3x.py`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/harness/run_final_validation_3x.py)
   - Campagne `45` runs OpenAI / Anthropic / Google + Température : [`run_openrouter_small_models_temp.py`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/harness/run_openrouter_small_models_temp.py)
   - Banc d'essai flotte réelle `411` outils + vrai `stdio` : [`run_real_411_fleet_benchmark.py`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/harness/run_real_411_fleet_benchmark.py)
 
 ### Les 8 Rapports Techniques Chronologiques
+*(Note : le document interne `07` était un audit éditorial des versions précédentes et ne fait pas partie des rapports techniques.)*
 1. [Rapport 01 — Genèse & Contexte Brut (2026-11-30)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-01.md)
 2. [Rapport 02 — Sources Externes Vérifiées (2026-11-30)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-02.md)
 3. [Rapport 03 — Baseline V1 sur Qwen 1.5B (2026-12-02)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-03.md)

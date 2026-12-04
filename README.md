@@ -10,9 +10,9 @@ Editorial repository for the technical case study accompanying **[tayier-ai/tool
 ## Repository Contents
 
 - [`article/article-en.md`](./article/article-en.md) & [`article/article-fr.md`](./article/article-fr.md) — Full DEV.to engineering article (`v7.4`, English & French).
-- [`benchmarks/comparison-tables.md`](./benchmarks/comparison-tables.md) — Consolidated Tables A–G verified against 9 raw JSON logs (`90` scored LLM runs).
+- [`benchmarks/comparison-tables.md`](./benchmarks/comparison-tables.md) — Consolidated Tables A–G verified against 9 raw JSON logs (`90` main scored LLM runs + `1` isolated `qwen2.5:1.5b` Config C check = `91` recorded entries).
 - [`benchmarks/raw-data/`](./benchmarks/raw-data/) — Unedited JSON outputs from Baseline V1, `v1.3.0` single-run observation, `v1.3.0` `3x` validation, the 45-run cross-provider small-model & temperature campaign, and the `44`-server / `411`-tool real-fleet live `stdio` benchmark.
-- [`reports/`](./reports/) — 8 technical engineering reports preserved in full:
+- [`reports/`](./reports/) — 8 technical engineering reports preserved in full *(internal editorial audit `07` omitted)*:
   1. [Report 01 — Project Genesis & Raw Context (2026-11-30)](./reports/report-01.md)
   2. [Report 02 — Ecosystem Web Sources (2026-11-30)](./reports/report-02.md)
   3. [Report 03 — Baseline V1 Report on Qwen 1.5B (2026-12-02)](./reports/report-03.md)

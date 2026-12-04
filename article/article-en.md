@@ -168,7 +168,7 @@ What this real 411-tool test proved:
 
 ## 6. Hard questions
 
-**Is the code real, or hard-coded?** The gateway is real code: 23 source files, 22 tests (`22 passed`). The earlier 78 runs (`25` tools) used a deterministic stub target (`BenchProxy`) to isolate LLM orchestration; the follow-up **12 runs on 44 real servers / 411 tools** (`real_411_fleet_benchmark_2026-12-04.json`) executed a **real child MCP server over `stdio` JSON-RPC 2.0** (`10-code-splitter-auditor.code_splitter_ping`) with zero stubs.
+**Is the code real, or hard-coded?** The gateway is real code: 23 source files, `22` tests collected (`22 passed` in the monorepo, `15 passed, 7 skipped` in the standalone public repo because 7 integration tests target the full workspace fleet). The earlier 78 main runs (`25` tools, plus 1 isolated `qwen2.5:1.5b` Config C pre-check) used a deterministic stub target (`BenchProxy`) to isolate LLM orchestration; the follow-up **12 runs on 44 real servers / 411 tools** (`real_411_fleet_benchmark_2026-12-04.json`: `11` completed + `1` `HTTP 400` failure on Gemini direct) executed a **real child MCP server over `stdio` JSON-RPC 2.0** (`10-code-splitter-auditor.code_splitter_ping`) with zero stubs.
 
 **Does it work in Antigravity / Cursor / Claude Desktop?** Partially verified: I tested the exact `mcp_config.json` stdio command from Antigravity locally end-to-end (`initialize`, `tools/list`, `skills/list`, `discover`, `read_skill`, `invoke`, `code_mode_execute` all succeeded against the 411-tool fleet), and verified the Antigravity schema cache (`54/55` configured servers = `513,189` bytes / `498` tools). Interactive IDE chat-UI loop testing across Cursor/Claude Desktop remains unverified.
 
@@ -214,19 +214,20 @@ To rerun the experiment (needs Ollama with `bonsai-2:4b` and an OpenRouter key):
 ## 8. Where to verify everything (Complete Repository & Report Index)
 
 ### Repositories & Release
-- **Software Repository (Code, `22` tests, SDK, CLI):** https://github.com/tayier-ai/tool-search-codemode-mcp
+- **Software Repository (Code, `15 passed, 7 skipped` standalone / `22 passed` monorepo, SDK, CLI):** https://github.com/tayier-ai/tool-search-codemode-mcp
 - **GitHub Release `v1.3.0` (`.whl` package):** https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.0
 - **Engineering Case Study Repository (Reports, Tables, Diagrams, Raw JSONs):** https://github.com/tayier-ai/mcp-tool-search-engineering-case-study
 
 ### Consolidated Benchmark Tables, Raw JSONs & Reproduction Scripts (`90` LLM Runs)
 - **Consolidated Comparison Tables (`Table A` to `Table G`):** [`benchmarks/comparison-tables.md`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md)
-- **All 9 Unedited Raw JSON Datasets:** [`benchmarks/raw-data/`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data)
+- **All 9 Unedited Raw JSON Datasets:** [`benchmarks/raw-data/`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data) (`78` main 25-tool runs including the `45`-run temperature campaign, `+ 1` isolated `qwen2.5:1.5b` Config C pre-check, `+ 12` real 411-tool attempts = `91` recorded entries)
 - **Benchmark & Diagram Generation Harness Scripts:**
   - `3x` Bonsai 4B / DeepSeek campaign: [`run_final_validation_3x.py`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/harness/run_final_validation_3x.py)
   - `45`-run OpenAI / Anthropic / Google + Temperature campaign: [`run_openrouter_small_models_temp.py`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/harness/run_openrouter_small_models_temp.py)
   - `411`-tool real fleet + live `stdio` benchmark: [`run_real_411_fleet_benchmark.py`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/harness/run_real_411_fleet_benchmark.py)
 
 ### All 8 Chronological Technical Reports
+*(Note: internal document `07` was an editorial version audit and is omitted from the technical reports.)*
 1. [Report 01 — Project Genesis & Raw Context (2026-11-30)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-01.md)
 2. [Report 02 — Verified External Ecosystem Sources (2026-11-30)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-02.md)
 3. [Report 03 — Baseline V1 Report on Qwen 1.5B (2026-12-02)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-03.md)
