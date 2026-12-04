@@ -100,3 +100,18 @@ Limit: this is injection 1 only. Cumulative prompt tokens and latency are in Tab
 | `google/gemini-3.8-flash` | `D_gateway_skills_T0_0` | **3/3** | 3/3 | `736` | `4,523.7` | `469.0` | `8,187.7 ms` |
 | `google/gemini-3.8-flash` | `C_gateway_6_T0_7` | **3/3** | 3/3 | `715` | `2,862.0` | `380.0` | `5,847.3 ms` |
 | `google/gemini-3.8-flash` | `D_gateway_skills_T0_7` | **3/3** | 3/3 | `736` | `4,627.7` | `504.3` | `8,136.3 ms` |
+
+---
+
+## Table G — Real 44-Server / 411-Tool Monorepo Fleet & Live `stdio` Execution (`12` runs)
+
+*Source: [`raw-data/real_411_fleet_benchmark_2026-12-04.json`](./raw-data/real_411_fleet_benchmark_2026-12-04.json) (real workspace fleet: `44` servers, `411` tools; raw JSON schema payload `A_classic_411 = 174,981` bytes vs `C_gateway_6 = 3,092` bytes (`-98.2%`); live `stdio` JSON-RPC 2.0 invocation of `10-code-splitter-auditor.code_splitter_ping`, zero stubs/mocks, `T=0.0`).*
+
+| Model | Config | Pass (`valid`) | Injections | Inj-1 Prompt Tokens | Total / Avg Prompt Cumul | Total / Avg Latency | Observed Outcome (`A → C`) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| `openai/gpt-5.4-nano` | `A_classic_411` (`1` run) | **1/1** | `2` | `33,181` | `66,435` | `2,702.0 ms` | Direct match across `411` schemas |
+| `openai/gpt-5.4-nano` | `C_gateway_6` (`3` runs) | **3/3** | `4.0` | `1,072` | `6,513.0` (`6,042` / `6,732` / `6,765`) | `3,070.3 ms` | **`-96.8%` Inj-1 · `-90.2%` cumul tokens** |
+| `anthropic/claude-haiku-5.5` | `A_classic_411` (`1` run) | **1/1** | `2` | `76,575` | `153,250` | `3,174.0 ms` | Heavy context bloat for 1 ping |
+| `anthropic/claude-haiku-5.5` | `C_gateway_6` (`3` runs) | **3/3** | `4.0` | `2,386` | `12,587.7` (`12,589` / `12,589` / `12,585`) | `4,443.0 ms` | **`-96.9%` Inj-1 · `-91.8%` cumul tokens** |
+| `google/gemini-3.8-flash` | `A_classic_411` (`1` run) | **0/1** (`HTTP 400`) | — | — | — | — | Rejected by Google AI Studio (digit-prefixed tool names) |
+| `google/gemini-3.8-flash` | `C_gateway_6` (`3` runs) | **3/3** | `5.0` | `1,271` | `10,017.3` (`10,084` / `10,000` / `9,968`) | `15,688.3 ms` | **Gateway shields schema names (`0/1 → 3/3`)** |

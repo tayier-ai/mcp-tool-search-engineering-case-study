@@ -13,9 +13,9 @@ cover_image: https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-enginee
 - **Problème :** tous les schémas d'outils MCP atterrissent normalement dans le prompt dès le tour 1.
 - **Ce qui existe :** Anthropic, OpenAI et Google Antigravity proposent déjà un chargement différé natif. Si vous êtes sur l'une de ces piles, utilisez-le.
 - **Ce que j'ai construit :** `tool-search-codemode-mcp`, une passerelle indépendante (6 méta-outils) qui ajoute des Skills à la demande, des erreurs auto-réparatrices, un garde-fou d'ordre et des adaptateurs fournisseurs - utile là où le chargement différé natif n'existe pas (modèles locaux, API économiques, hôtes sans cette fonction).
-- **Ce que j'ai mesuré :** sur un catalogue de 25 outils, l'injection 1 baisse de 21 à 60 % selon le tokeniseur du fournisseur ; un modèle local 4B a réussi 9/9, DeepSeek 7/9, et les trois derniers petits modèles cloud (`gpt-5.4-nano`, `claude-haiku-5.5`, `gemini-3.8-flash`) ont réussi **45/45 (100 %)** à `T=0.0` comme à `T=0.7` — mais à 25 outils la passerelle reste *plus lente* que le chargement direct.
-- **Ce que je n'ai pas fait :** tester dans une vraie boucle d'IDE, tester à 100+ outils, ni comparer directement avec les mécanismes natifs.
-- **Liens directs :** [Code source (`v1.3.0`)](https://github.com/tayier-ai/tool-search-codemode-mcp) · [Release `v1.3.0` (`.whl`)](https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.0) · [Étude de cas & 7 rapports](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study) · [Tableaux comparatifs (A–F)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md) · [8 JSON bruts (`78` runs)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data)
+- **Ce que j'ai mesuré :** sur 25 outils, l'injection 1 baisse de 21 à 60 % (4B local 9/9, DeepSeek 7/9, petits modèles cloud 45/45 à `T=0.0` et `T=0.7`), avec une latence totale encore plus élevée sur 25 outils ; puis sur une **vraie flotte de `44` serveurs / `411` outils** avec **exécution `stdio` réelle** (zéro stub), la passerelle a réduit le total de tokens d'entrée de **90,2 % sur `gpt-5.4-nano`** (`66 435` → `6 513`) et **91,8 % sur `claude-haiku-5.5`** (`153 250` → `12 588`), tout en contournant une erreur `HTTP 400` qui bloquait le chargement direct sur `gemini-3.8-flash` (`3/3` réussites via la passerelle).
+- **Ce que je n'ai pas fait :** tester dans une boucle interactive d'interface IDE (le test à 411 outils a exécuté la vraie passerelle avec OpenRouter + de vrais serveurs `stdio`), ni comparer directement avec le `defer_loading` natif d'Anthropic/OpenAI.
+- **Liens directs :** [Code source (`v1.3.0`)](https://github.com/tayier-ai/tool-search-codemode-mcp) · [Release `v1.3.0` (`.whl`)](https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.0) · [Étude de cas & 8 rapports](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study) · [Tableaux comparatifs (A–G)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md) · [9 JSON bruts (`90` runs)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data)
 
 ---
 
@@ -150,19 +150,35 @@ Ce que cette campagne de 45 runs a concrètement prouvé :
 2. **Passer de `T=0.0` à `T=0.7` n'a causé aucun échec ici :** `18/18` réussites à `T=0.7` avec les bons noms d'outils et paramètres ; `gemini-3.8-flash` génère seulement un peu plus de tokens de sortie à `0.7` (`380` vs `309` en C ; `504` vs `469` en D). En production, `T=0.0–0.2` reste la bonne règle d'hygiène.
 3. **Les tokeniseurs varient fortement (point clé FinOps) :** sur le même JSON de 25 outils, l'Injection 1 pèse `798` tokens chez OpenAI, `986` chez Google et `2 742` chez Anthropic. À `25` outils seulement, le cumul sur `3` tours reste supérieur au mode direct A (`2 827` vs `1 665` sur OpenAI ; `6 362` vs `5 591` sur Anthropic ; `3 083` vs `2 120` sur Google), confirmant que le gain net vise des catalogues plus larges (`50–200+` outils) ou la gouvernance par Skills.
 
+### Preuve à l'échelle réelle : `44` vrais serveurs, `411` vrais outils et exécution `stdio` directe
+
+Pour vérifier si ce gain tient hors d'un stub synthétique de 25 outils, j'ai branché `#36` sur ma **vraie flotte MCP du monorepo (`44` serveurs, `411` outils ; `174 981` octets de schémas JSON contre `3 092` octets pour les 6 outils de la passerelle)** en faisant exécuter un vrai contrôle de santé `stdio` en lecture seule (`10-code-splitter-auditor.code_splitter_ping`, retour réel `{"status": "HEALTHY", "architecture": "TRI_CANAL_CLEAN_SOA"}`) — **zéro simulation** (`T=0.0`, `1` passe pour `A`, `3` répétitions pour `C`) :
+
+![Flotte réelle 411 outils vs Passerelle #36](https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/diagrams/fig_05_real_411_tools_vs_gateway.png)
+
+| Modèle (`OpenRouter`, `T=0.0`) | Config A (`411` schémas directs, 1 run) | Config C (Passerelle `#36` + vrai `stdio`, 3 runs) | Gain mesuré (`A → C`) |
+| :--- | :--- | :--- | :--- |
+| `openai/gpt-5.4-nano` | **PASS** (`2` inj) · Inj-1: `33 181` · Somme : **`66 435`** tok · `2,7 s` | **3/3 PASS** (`4` inj) · Inj-1: `1 072` · Moy.: **`6 513`** tok · `3,1 s` | **-96,8 % Inj-1** · **-90,2 % total tokens** |
+| `anthropic/claude-haiku-5.5` | **PASS** (`2` inj) · Inj-1: `76 575` · Somme : **`153 250`** tok · `3,2 s` | **3/3 PASS** (`4` inj) · Inj-1: `2 386` · Moy.: **`12 588`** tok · `4,4 s` | **-96,9 % Inj-1** · **-91,8 % total tokens** |
+| `google/gemini-3.8-flash` | **ÉCHEC `HTTP 400 INVALID_ARGUMENT`** (noms préfixés par un chiffre rejetés par Google AI Studio) | **3/3 PASS** (`5` inj) · Inj-1: `1 271` · Moy.: **`10 017`** tok · `15,7 s` | **Protège Gemini (`0/1 → 3/3`)** |
+
+Ce que ce test réel à 411 outils prouve :
+1. **À 411 vrais outils, le total des tokens chute de >90 % :** envoyer 411 schémas sur 2 tours a brûlé `66 435` tokens sur `gpt-5.4-nano` et `153 250` tokens sur `claude-haiku-5.5` pour un simple ping — alors que `#36` réussit **`9/9` (`100 %`)** en **`6 513`–`12 588` tokens totaux** (pour `~0,4–1,3 s` de latence supplémentaire sur OpenAI/Anthropic).
+2. **Normalisation des noms sur flottes hétérogènes :** Google AI Studio rejette le catalogue brut de 411 outils (`HTTP 400`) à cause de noms commençant par un chiffre (`01_...`), tandis que `#36` n'expose que 6 méta-outils conformes et route ensuite proprement vers `10-code-splitter-auditor`.
+
 ## 6. Questions dures
 
-**Le code est-il réel, ou codé en dur ?** La passerelle est du vrai code : 23 fichiers source, 22 tests (`22 passed`). **Mais la cible du banc d'essai est une simulation déterministe** (`BenchProxy` renvoie `PAID` pour `INV-2026-042`) sur un **catalogue synthétique de 25 outils** ; les appels LLM (Ollama, OpenRouter) sont réels. Des tests qui appellent de vrais serveurs MCP en stdio existent (`test_gateway_can_discover_and_invoke_server_absent_from_slim_mcp_json`, `test_codemode_live_bridge_chains_search_workflow_invoke`) mais ne tournent que dans mon monorepo (7 tests sont ignorés dans le dépôt autonome).
+**Le code est-il réel, ou codé en dur ?** La passerelle est du vrai code : 23 fichiers source, 22 tests (`22 passed`). Les 78 premiers runs (`25` outils) utilisaient une cible simulée déterministe (`BenchProxy`) pour isoler l'orchestration ; les **12 runs suivants sur `44` vrais serveurs / `411` vrais outils** (`real_411_fleet_benchmark_2026-12-04.json`) ont exécuté un **vrai serveur MCP enfant en `stdio` JSON-RPC 2.0** (`10-code-splitter-auditor.code_splitter_ping`) sans aucun stub.
 
-**Ça marche dans Antigravity / Cursor / Claude Desktop ?** Non vérifié. Le banc d'essai appelle directement les use cases avec Ollama/OpenRouter. Le contrat stdio est couvert par des tests unitaires, pas par une vraie boucle d'agent d'IDE.
+**Ça marche dans Antigravity / Cursor / Claude Desktop ?** Partiellement vérifié : j'ai testé localement de bout en bout la commande `stdio` exacte de `mcp_config.json` d'Antigravity (`initialize`, `tools/list`, `skills/list`, `discover`, `read_skill`, `invoke`, `code_mode_execute` sur les 411 outils) et mesuré le cache Antigravity (`54/55` serveurs configurés = `513 189` octets / `498` outils). Le test dans une boucle interactive d'interface Cursor/Claude Desktop reste non vérifié.
 
-**N=3 sur une tâche, est-ce un benchmark ?** Non. C'est une expérience d'ingénierie : assez pour trouver et corriger des modes d'échec, pas pour généraliser.
+**N=3 sur une tâche, est-ce un benchmark ?** Non. Sur `90` runs LLM enregistrés (`78` sur `25` outils + `12` sur `411` vrais outils), c'est une preuve d'ingénierie reproductible, pas un benchmark statistique multi-tâches.
 
-**Ça économise de l'argent à grande échelle ?** Inconnu. L'injection 1 diminue ; l'empreinte de la passerelle est fixe alors qu'un catalogue classique grandit, mais je n'ai rien mesuré au-delà de 25 outils.
+**Ça économise de l'argent à grande échelle ?** **Vérifié à 411 outils :** oui — le cumul de tokens d'entrée chute de **-90,2 %** (`gpt-5.4-nano`) et **-91,8 %** (`claude-haiku-5.5`), alors qu'à 25 outils le cumul et la latence restent plus élevés avec la passerelle.
 
 **Le Code Mode est-il une sandbox ?** Non. Validation AST et espace de noms restreint (pas d'`import`, pas d'`eval`/`exec`/`open`/`getattr`, accès dunder bloqué, seulement `json`/`math`/`re`/`mcp`, timeout 120 s). Pour du code multi-tenant non fiable, il faut toujours Docker, seccomp ou gVisor.
 
-**A-t-il été construit avec des agents de code IA ?** Oui — j'ai défini les frontières Clean Architecture, les contrats protocolaires et les critères d'évaluation, utilisé des agents de code IA pour accélérer l'implémentation et les itérations, et vérifié chaque affirmation par pytest et 78 exécutions LLM enregistrées en JSON brut. La raison de faire confiance ne repose pas sur ma parole : les tests, les JSON bruts et les scripts de banc d'essai sont publiés pour que chacun puisse les inspecter et les rejouer.
+**A-t-il été construit avec des agents de code IA ?** Oui — j'ai défini les frontières Clean Architecture, les contrats protocolaires et les critères d'évaluation, utilisé des agents de code IA pour accélérer l'implémentation et les itérations, et vérifié chaque affirmation par pytest et 90 exécutions LLM enregistrées en JSON brut. La raison de faire confiance ne repose pas sur ma parole : les tests, les JSON bruts et les scripts de banc d'essai sont publiés pour que chacun puisse les inspecter et les rejouer.
 
 **Le garde-fou bloque-t-il les appels parallèles ?** Non. Si un modèle émet `read_skill` et `invoke` dans le même tour, `read_skill` s'exécute d'abord dans la boucle et débloque `invoke`. Une vraie garantie demande un accusé de réception par tour ; non implémenté.
 
@@ -202,14 +218,15 @@ Pour rejouer l'expérience (Ollama avec `bonsai-2:4b` et une clé OpenRouter req
 - **GitHub Release `v1.3.0` (paquet `.whl`) :** https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.0
 - **Dépôt Étude de Cas (Rapports, Tableaux, Diagrammes, JSON bruts) :** https://github.com/tayier-ai/mcp-tool-search-engineering-case-study
 
-### Tableaux Consolidés, Données JSON Brutes & Scripts (`78` Exécutions LLM)
-- **Tableaux Comparatifs Consolidés (`Table A` à `Table F`) :** [`benchmarks/comparison-tables.md`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md)
-- **Les 8 Fichiers JSON Bruts Non Modifiés :** [`benchmarks/raw-data/`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data)
+### Tableaux Consolidés, Données JSON Brutes & Scripts (`90` Exécutions LLM)
+- **Tableaux Comparatifs Consolidés (`Table A` à `Table G`) :** [`benchmarks/comparison-tables.md`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md)
+- **Les 9 Fichiers JSON Bruts Non Modifiés :** [`benchmarks/raw-data/`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data)
 - **Scripts de Banc d'Essai & Diagrammes :**
   - Campagne `3x` Bonsai 4B / DeepSeek : [`run_final_validation_3x.py`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/harness/run_final_validation_3x.py)
   - Campagne `45` runs OpenAI / Anthropic / Google + Température : [`run_openrouter_small_models_temp.py`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/harness/run_openrouter_small_models_temp.py)
+  - Banc d'essai flotte réelle `411` outils + vrai `stdio` : [`run_real_411_fleet_benchmark.py`](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/harness/run_real_411_fleet_benchmark.py)
 
-### Les 7 Rapports Techniques Chronologiques
+### Les 8 Rapports Techniques Chronologiques
 1. [Rapport 01 — Genèse & Contexte Brut (2026-11-30)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-01.md)
 2. [Rapport 02 — Sources Externes Vérifiées (2026-11-30)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-02.md)
 3. [Rapport 03 — Baseline V1 sur Qwen 1.5B (2026-12-02)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-03.md)
@@ -217,6 +234,7 @@ Pour rejouer l'expérience (Ollama avec `bonsai-2:4b` et une clé OpenRouter req
 5. [Rapport 05 — Observation Injection par Injection, Causes des Échecs & Corrections v1.3.0 (2026-12-02)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-05.md)
 6. [Rapport 06 — Validation Finale `3x` sur Bonsai 4B & DeepSeek Chat avec Skill Gate (2026-12-02)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-06.md)
 7. [Rapport 08 — Petits Modèles Cloud (`gpt-5.4-nano`, `claude-haiku-5.5`, `gemini-3.8-flash`) & Température `0.0` vs `0.7` (2026-12-03)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-08.md)
+8. [Rapport 09 — Flotte Réelle `44` Serveurs / `411` Outils & Exécution `stdio` Directe (2026-12-04)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/reports/report-09.md)
 
 ### Portfolio
 - **Portfolio & Réalisations IA (MCP Tool Search Gateway, LLM Security Gateway, Déploiements IA Appliqués) :** https://www.tayier-ia.fr

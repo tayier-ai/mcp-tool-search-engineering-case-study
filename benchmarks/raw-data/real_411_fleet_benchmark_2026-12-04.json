@@ -1,0 +1,1442 @@
+{
+  "version": "v1.3.0-real-411-fleet",
+  "fleet": {
+    "servers": 44,
+    "tools": 411,
+    "classic_411_bytes": 174981,
+    "gateway_6_bytes": 3092
+  },
+  "models": {
+    "openai/gpt-5.4-nano": {
+      "A_classic_411": [
+        {
+          "mode": "A_classic_411",
+          "http_error": null,
+          "injections_count": 2,
+          "cum_prompt": 66435,
+          "cum_eval": 83,
+          "total_ms": 2702,
+          "discover_turn": null,
+          "invoke_turn": 1,
+          "real_ping_ok": true,
+          "sequence_ok": true,
+          "valid": true,
+          "turns": [
+            {
+              "turn": 1,
+              "prompt_tokens": 33181,
+              "eval_tokens": 16,
+              "latency_ms": 1423,
+              "tool_calls": [
+                {
+                  "id": "call_74e2c00732b241b59bc10883c60c58fe",
+                  "name": "code_splitter_ping",
+                  "arguments": {}
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "code_splitter_ping",
+                  "output": {
+                    "status": "HEALTHY",
+                    "version": "1.0.0",
+                    "server": "10-code-splitter-auditor",
+                    "architecture": "TRI_CANAL_CLEAN_SOA"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 2,
+              "prompt_tokens": 33254,
+              "eval_tokens": 67,
+              "latency_ms": 1279,
+              "tool_calls": [],
+              "content": "The **code splitter auditor MCP server (#10)** health check returns:\n\n- **Exact status:** **HEALTHY**\n- **Version:** **1.0.0**\n- **Server:** **10-code-splitter-auditor**\n- **Architecture:** **TRI_CANAL_CLEAN_SOA**",
+              "tool_responses": []
+            }
+          ]
+        }
+      ],
+      "C_gateway_6": [
+        {
+          "mode": "C_gateway_6",
+          "http_error": null,
+          "injections_count": 4,
+          "cum_prompt": 6042,
+          "cum_eval": 183,
+          "total_ms": 3243,
+          "discover_turn": 1,
+          "invoke_turn": 3,
+          "real_ping_ok": true,
+          "sequence_ok": true,
+          "valid": true,
+          "turns": [
+            {
+              "turn": 1,
+              "prompt_tokens": 1072,
+              "eval_tokens": 43,
+              "latency_ms": 836,
+              "tool_calls": [
+                {
+                  "id": "call_270a0d3edc85469bbb134bd1af67ad6e",
+                  "name": "tool_search_discover",
+                  "arguments": {
+                    "query": "code splitter auditor MCP server health status architecture",
+                    "limit": 6,
+                    "server_filter": "10-code-splitter-auditor"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_discover",
+                  "output": {
+                    "total_indexed_tools": 411,
+                    "total_indexed_servers": 44,
+                    "matched_count": 3,
+                    "next_action": "MANDATORY NEXT STEP: Call ONLY tool_search_read_skill(uri) first using the hit's skill_uri to load the required rules. Do NOT call tool_search_invoke in the same turn; wait for the skill content first.",
+                    "hits": [
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "code_splitter_ping",
+                        "role_summary": "Vérifie la réactivité du serveur MCP 10. Guide : skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "audit_code_weight",
+                        "role_summary": "Détecte les fichiers >250/350 lignes (Règle #5). Guide : skill://10_code_splitter_auditor/tools/audit_code_weight",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "generate_split_blueprint",
+                        "role_summary": "Génère un plan de découpage modulaire par AST. Guide : skill://10_code_splitter_auditor/tools/generate_split_blueprint",
+                        "required_args": [
+                          "file_path"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 2,
+              "prompt_tokens": 1408,
+              "eval_tokens": 33,
+              "latency_ms": 703,
+              "tool_calls": [
+                {
+                  "id": "call_826fb8227c2f424393679d84ffe3d9ee",
+                  "name": "tool_search_read_skill",
+                  "arguments": {
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_read_skill",
+                  "output": {
+                    "status": "OK",
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                    "mimeType": "text/markdown",
+                    "text": "---\nname: code_splitter_ping\nuri: skill://10_code_splitter_auditor/tools/code_splitter_ping\nglobal_skill_uri: skill://10_code_splitter_auditor/global\ndescription: \"Vérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\"\n---\n\n# Tool Skill — `code_splitter_ping`\n\n- **Serveur :** `10_code_splitter_auditor`\n- **URI :** `skill://10_code_splitter_auditor/tools/code_splitter_ping`\n- **Skill Global :** `skill://10_code_splitter_auditor/global`\n\n## Micro-Prompt & Pipeline (INV-07)\n\nVérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\n\n## Paramètres d'Entrée\n\n- Aucun paramètre requis.\n"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 3,
+              "prompt_tokens": 1730,
+              "eval_tokens": 45,
+              "latency_ms": 822,
+              "tool_calls": [
+                {
+                  "id": "call_a519556329e546c7b75a10c521cff0c4",
+                  "name": "tool_search_invoke",
+                  "arguments": {
+                    "server_id": "10-code-splitter-auditor",
+                    "tool_name": "code_splitter_ping",
+                    "arguments": {},
+                    "timeout_sec": 120
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_invoke",
+                  "output": {
+                    "status": "HEALTHY",
+                    "version": "1.0.0",
+                    "server": "10-code-splitter-auditor",
+                    "architecture": "TRI_CANAL_CLEAN_SOA"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 4,
+              "prompt_tokens": 1832,
+              "eval_tokens": 62,
+              "latency_ms": 882,
+              "tool_calls": [],
+              "content": "The **code splitter auditor** MCP server (`10-code-splitter-auditor`) is **healthy**.\n\n- **Exact status:** `HEALTHY`\n- **Version:** `1.0.0`\n- **Architecture:** `TRI_CANAL_CLEAN_SOA`",
+              "tool_responses": []
+            }
+          ]
+        },
+        {
+          "mode": "C_gateway_6",
+          "http_error": null,
+          "injections_count": 4,
+          "cum_prompt": 6732,
+          "cum_eval": 173,
+          "total_ms": 2938,
+          "discover_turn": 1,
+          "invoke_turn": 3,
+          "real_ping_ok": true,
+          "sequence_ok": true,
+          "valid": true,
+          "turns": [
+            {
+              "turn": 1,
+              "prompt_tokens": 1072,
+              "eval_tokens": 31,
+              "latency_ms": 694,
+              "tool_calls": [
+                {
+                  "id": "call_adb10f6b46e34df79aa294dcee8ab29a",
+                  "name": "tool_search_discover",
+                  "arguments": {
+                    "query": "code splitter auditor mcp health status architecture",
+                    "limit": 6
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_discover",
+                  "output": {
+                    "total_indexed_tools": 411,
+                    "total_indexed_servers": 44,
+                    "matched_count": 6,
+                    "next_action": "MANDATORY NEXT STEP: Call ONLY tool_search_read_skill(uri) first using the hit's skill_uri to load the required rules. Do NOT call tool_search_invoke in the same turn; wait for the skill content first.",
+                    "hits": [
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "code_splitter_ping",
+                        "role_summary": "Vérifie la réactivité du serveur MCP 10. Guide : skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "audit_code_weight",
+                        "role_summary": "Détecte les fichiers >250/350 lignes (Règle #5). Guide : skill://10_code_splitter_auditor/tools/audit_code_weight",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "generate_split_blueprint",
+                        "role_summary": "Génère un plan de découpage modulaire par AST. Guide : skill://10_code_splitter_auditor/tools/generate_split_blueprint",
+                        "required_args": [
+                          "file_path"
+                        ]
+                      },
+                      {
+                        "server_id": "18-youtube-decoder-knowledge-engine",
+                        "tool_name": "youtube_decoder_ping",
+                        "role_summary": "[DIAGNOSTIC DE SANTÉ SYSTÈME] Pour vérifier la disponibilité et la version 3.3.0 du serveur MCP 18. Contrôle l'état du serveur. Status HEALTHY + version + json_engine. Vérification",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "18-youtube-decoder-knowledge-engine",
+                        "tool_name": "youtube_decoder_session_status",
+                        "role_summary": "[CONTRÔLE COMPLÉTUDE SESSION & INTÉGRITÉ MP3] En fin de workflow pour certifier que tous les livrables, Quality Gates et MP3 sont valides. Inspecte fichiers physiques, tailles MP3 ",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "08-docker-deployment-launcher",
+                        "tool_name": "mcp_get_deployment_status",
+                        "role_summary": "Inspecte l'état des conteneurs et sondes en production. Guide : skill://08_docker_deployment_launcher/tools/mcp_get_deployment_status",
+                        "required_args": [
+                          "project_path"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 2,
+              "prompt_tokens": 1638,
+              "eval_tokens": 33,
+              "latency_ms": 648,
+              "tool_calls": [
+                {
+                  "id": "call_604cbc26e5cc4c788524080456362dbd",
+                  "name": "tool_search_read_skill",
+                  "arguments": {
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_read_skill",
+                  "output": {
+                    "status": "OK",
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                    "mimeType": "text/markdown",
+                    "text": "---\nname: code_splitter_ping\nuri: skill://10_code_splitter_auditor/tools/code_splitter_ping\nglobal_skill_uri: skill://10_code_splitter_auditor/global\ndescription: \"Vérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\"\n---\n\n# Tool Skill — `code_splitter_ping`\n\n- **Serveur :** `10_code_splitter_auditor`\n- **URI :** `skill://10_code_splitter_auditor/tools/code_splitter_ping`\n- **Skill Global :** `skill://10_code_splitter_auditor/global`\n\n## Micro-Prompt & Pipeline (INV-07)\n\nVérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\n\n## Paramètres d'Entrée\n\n- Aucun paramètre requis.\n"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 3,
+              "prompt_tokens": 1960,
+              "eval_tokens": 45,
+              "latency_ms": 776,
+              "tool_calls": [
+                {
+                  "id": "call_ff35c8255a9b4c68b9c7a4ca7f10ec12",
+                  "name": "tool_search_invoke",
+                  "arguments": {
+                    "server_id": "10-code-splitter-auditor",
+                    "tool_name": "code_splitter_ping",
+                    "arguments": {},
+                    "timeout_sec": 120
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_invoke",
+                  "output": {
+                    "status": "HEALTHY",
+                    "version": "1.0.0",
+                    "server": "10-code-splitter-auditor",
+                    "architecture": "TRI_CANAL_CLEAN_SOA"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 4,
+              "prompt_tokens": 2062,
+              "eval_tokens": 64,
+              "latency_ms": 820,
+              "tool_calls": [],
+              "content": "**Code Splitter Auditor (MCP server: `10-code-splitter-auditor`)**\n\n- **Exact health status:** `HEALTHY`\n- **Version:** `1.0.0`\n- **Architecture (exact):** `TRI_CANAL_CLEAN_SOA`",
+              "tool_responses": []
+            }
+          ]
+        },
+        {
+          "mode": "C_gateway_6",
+          "http_error": null,
+          "injections_count": 4,
+          "cum_prompt": 6765,
+          "cum_eval": 169,
+          "total_ms": 3030,
+          "discover_turn": 1,
+          "invoke_turn": 3,
+          "real_ping_ok": true,
+          "sequence_ok": true,
+          "valid": true,
+          "turns": [
+            {
+              "turn": 1,
+              "prompt_tokens": 1072,
+              "eval_tokens": 31,
+              "latency_ms": 612,
+              "tool_calls": [
+                {
+                  "id": "call_7a321f7c25f24429a230ca3c3cc42ff1",
+                  "name": "tool_search_discover",
+                  "arguments": {
+                    "query": "code splitter auditor MCP server health status architecture",
+                    "limit": 6
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_discover",
+                  "output": {
+                    "total_indexed_tools": 411,
+                    "total_indexed_servers": 44,
+                    "matched_count": 6,
+                    "next_action": "MANDATORY NEXT STEP: Call ONLY tool_search_read_skill(uri) first using the hit's skill_uri to load the required rules. Do NOT call tool_search_invoke in the same turn; wait for the skill content first.",
+                    "hits": [
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "code_splitter_ping",
+                        "role_summary": "Vérifie la réactivité du serveur MCP 10. Guide : skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "audit_code_weight",
+                        "role_summary": "Détecte les fichiers >250/350 lignes (Règle #5). Guide : skill://10_code_splitter_auditor/tools/audit_code_weight",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "generate_split_blueprint",
+                        "role_summary": "Génère un plan de découpage modulaire par AST. Guide : skill://10_code_splitter_auditor/tools/generate_split_blueprint",
+                        "required_args": [
+                          "file_path"
+                        ]
+                      },
+                      {
+                        "server_id": "36-tool-search-codemode-mcp",
+                        "tool_name": "tool_search_inspect_workflow",
+                        "role_summary": "[NATURE : SCRIPT_PUR] Return full schema and workflow pipeline for a discovered tool or server. [CET OUTIL : tool_search_inspect_workflow] (skill://36_tool_search_codemode_mcp/tool",
+                        "required_args": [
+                          "target"
+                        ]
+                      },
+                      {
+                        "server_id": "18-youtube-decoder-knowledge-engine",
+                        "tool_name": "youtube_decoder_ping",
+                        "role_summary": "[DIAGNOSTIC DE SANTÉ SYSTÈME] Pour vérifier la disponibilité et la version 3.3.0 du serveur MCP 18. Contrôle l'état du serveur. Status HEALTHY + version + json_engine. Vérification",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "36-tool-search-codemode-mcp",
+                        "tool_name": "tool_search_discover",
+                        "role_summary": "[NATURE : SCRIPT_PUR] Search indexed MCP tools by intent or keywords (FR/EN) before invoking. Returns exact server_id, tool_name, inputSchema, and skill_uri. [CET OUTIL : tool_sear",
+                        "required_args": [
+                          "query"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 2,
+              "prompt_tokens": 1649,
+              "eval_tokens": 33,
+              "latency_ms": 697,
+              "tool_calls": [
+                {
+                  "id": "call_603c815d811f4ad5a5fe538e2ebfd075",
+                  "name": "tool_search_read_skill",
+                  "arguments": {
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_read_skill",
+                  "output": {
+                    "status": "OK",
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                    "mimeType": "text/markdown",
+                    "text": "---\nname: code_splitter_ping\nuri: skill://10_code_splitter_auditor/tools/code_splitter_ping\nglobal_skill_uri: skill://10_code_splitter_auditor/global\ndescription: \"Vérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\"\n---\n\n# Tool Skill — `code_splitter_ping`\n\n- **Serveur :** `10_code_splitter_auditor`\n- **URI :** `skill://10_code_splitter_auditor/tools/code_splitter_ping`\n- **Skill Global :** `skill://10_code_splitter_auditor/global`\n\n## Micro-Prompt & Pipeline (INV-07)\n\nVérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\n\n## Paramètres d'Entrée\n\n- Aucun paramètre requis.\n"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 3,
+              "prompt_tokens": 1971,
+              "eval_tokens": 45,
+              "latency_ms": 756,
+              "tool_calls": [
+                {
+                  "id": "call_38502f94a4aa4539a22a08a27e4874ea",
+                  "name": "tool_search_invoke",
+                  "arguments": {
+                    "server_id": "10-code-splitter-auditor",
+                    "tool_name": "code_splitter_ping",
+                    "arguments": {},
+                    "timeout_sec": 120
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_invoke",
+                  "output": {
+                    "status": "HEALTHY",
+                    "version": "1.0.0",
+                    "server": "10-code-splitter-auditor",
+                    "architecture": "TRI_CANAL_CLEAN_SOA"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 4,
+              "prompt_tokens": 2073,
+              "eval_tokens": 60,
+              "latency_ms": 965,
+              "tool_calls": [],
+              "content": "**MCP Server:** `10-code-splitter-auditor`  \n**Health status (exact):** `HEALTHY`  \n**Version:** `1.0.0`  \n**Architecture (exact):** `TRI_CANAL_CLEAN_SOA`",
+              "tool_responses": []
+            }
+          ]
+        }
+      ]
+    },
+    "anthropic/claude-haiku-5.5": {
+      "A_classic_411": [
+        {
+          "mode": "A_classic_411",
+          "http_error": null,
+          "injections_count": 2,
+          "cum_prompt": 153250,
+          "cum_eval": 308,
+          "total_ms": 3174,
+          "discover_turn": null,
+          "invoke_turn": 1,
+          "real_ping_ok": true,
+          "sequence_ok": true,
+          "valid": true,
+          "turns": [
+            {
+              "turn": 1,
+              "prompt_tokens": 76575,
+              "eval_tokens": 31,
+              "latency_ms": 1081,
+              "tool_calls": [
+                {
+                  "id": "toolu_011yFypMqi4Jf6YnKrXWD5Ut",
+                  "name": "code_splitter_ping",
+                  "arguments": {}
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "code_splitter_ping",
+                  "output": {
+                    "status": "HEALTHY",
+                    "version": "1.0.0",
+                    "server": "10-code-splitter-auditor",
+                    "architecture": "TRI_CANAL_CLEAN_SOA"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 2,
+              "prompt_tokens": 76675,
+              "eval_tokens": 277,
+              "latency_ms": 2093,
+              "tool_calls": [],
+              "content": "Le serveur MCP **10-code-splitter-auditor** répond correctement au ping.\n\n- **Statut :** `HEALTHY`\n- **Version :** `1.0.0`\n- **Architecture :** `TRI_CANAL_CLEAN_SOA`\n\nLe ping ne renvoie que ces quatre champs, donc je ne peux pas détailler le contenu de l'architecture « TRI_CANAL_CLEAN_SOA » au-delà de son nom.",
+              "tool_responses": []
+            }
+          ]
+        }
+      ],
+      "C_gateway_6": [
+        {
+          "mode": "C_gateway_6",
+          "http_error": null,
+          "injections_count": 4,
+          "cum_prompt": 12589,
+          "cum_eval": 613,
+          "total_ms": 4545,
+          "discover_turn": 1,
+          "invoke_turn": 3,
+          "real_ping_ok": true,
+          "sequence_ok": true,
+          "valid": true,
+          "turns": [
+            {
+              "turn": 1,
+              "prompt_tokens": 2386,
+              "eval_tokens": 120,
+              "latency_ms": 889,
+              "tool_calls": [
+                {
+                  "id": "toolu_01SJBTf2vcDcxSRhsPaWh8JF",
+                  "name": "tool_search_discover",
+                  "arguments": {
+                    "query": "code splitter auditor health status architecture",
+                    "server_filter": "10-code-splitter-auditor"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_discover",
+                  "output": {
+                    "total_indexed_tools": 411,
+                    "total_indexed_servers": 44,
+                    "matched_count": 3,
+                    "next_action": "MANDATORY NEXT STEP: Call ONLY tool_search_read_skill(uri) first using the hit's skill_uri to load the required rules. Do NOT call tool_search_invoke in the same turn; wait for the skill content first.",
+                    "hits": [
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "audit_code_weight",
+                        "role_summary": "Détecte les fichiers >250/350 lignes (Règle #5). Guide : skill://10_code_splitter_auditor/tools/audit_code_weight",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "code_splitter_ping",
+                        "role_summary": "Vérifie la réactivité du serveur MCP 10. Guide : skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "generate_split_blueprint",
+                        "role_summary": "Génère un plan de découpage modulaire par AST. Guide : skill://10_code_splitter_auditor/tools/generate_split_blueprint",
+                        "required_args": [
+                          "file_path"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 2,
+              "prompt_tokens": 2951,
+              "eval_tokens": 118,
+              "latency_ms": 1039,
+              "tool_calls": [
+                {
+                  "id": "toolu_016Wym8LfdJNFLL2dUhKYfLm",
+                  "name": "tool_search_read_skill",
+                  "arguments": {
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping"
+                  }
+                }
+              ],
+              "content": "The discovery returned a mandatory step: read the skill guide for the ping tool before invoking it. I'll do that now.",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_read_skill",
+                  "output": {
+                    "status": "OK",
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                    "mimeType": "text/markdown",
+                    "text": "---\nname: code_splitter_ping\nuri: skill://10_code_splitter_auditor/tools/code_splitter_ping\nglobal_skill_uri: skill://10_code_splitter_auditor/global\ndescription: \"Vérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\"\n---\n\n# Tool Skill — `code_splitter_ping`\n\n- **Serveur :** `10_code_splitter_auditor`\n- **URI :** `skill://10_code_splitter_auditor/tools/code_splitter_ping`\n- **Skill Global :** `skill://10_code_splitter_auditor/global`\n\n## Micro-Prompt & Pipeline (INV-07)\n\nVérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\n\n## Paramètres d'Entrée\n\n- Aucun paramètre requis.\n"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 3,
+              "prompt_tokens": 3532,
+              "eval_tokens": 119,
+              "latency_ms": 887,
+              "tool_calls": [
+                {
+                  "id": "toolu_01Y8X2pAWYQ1yE22XY1xeAQM",
+                  "name": "tool_search_invoke",
+                  "arguments": {
+                    "server_id": "10-code-splitter-auditor",
+                    "tool_name": "code_splitter_ping",
+                    "arguments": {}
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_invoke",
+                  "output": {
+                    "status": "HEALTHY",
+                    "version": "1.0.0",
+                    "server": "10-code-splitter-auditor",
+                    "architecture": "TRI_CANAL_CLEAN_SOA"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 4,
+              "prompt_tokens": 3720,
+              "eval_tokens": 256,
+              "latency_ms": 1730,
+              "tool_calls": [],
+              "content": "The code splitter auditor (server `10-code-splitter-auditor`) reports an exact status of **HEALTHY**.\n\n- **Version:** 1.0.0\n- **Architecture:** `TRI_CANAL_CLEAN_SOA`\n\nThe ping tool only checks that the server responds, so this confirms reachability, not the health of its individual audit or blueprint tools. The server's skill guides don't describe what \"TRI_CANAL\" means, so I can't say more about the architecture than that label.",
+              "tool_responses": []
+            }
+          ]
+        },
+        {
+          "mode": "C_gateway_6",
+          "http_error": null,
+          "injections_count": 4,
+          "cum_prompt": 12589,
+          "cum_eval": 600,
+          "total_ms": 4552,
+          "discover_turn": 1,
+          "invoke_turn": 3,
+          "real_ping_ok": true,
+          "sequence_ok": true,
+          "valid": true,
+          "turns": [
+            {
+              "turn": 1,
+              "prompt_tokens": 2386,
+              "eval_tokens": 120,
+              "latency_ms": 939,
+              "tool_calls": [
+                {
+                  "id": "toolu_01N2hnQsS7Vmk3tDbd2kSAvm",
+                  "name": "tool_search_discover",
+                  "arguments": {
+                    "query": "code splitter auditor health status architecture",
+                    "server_filter": "10-code-splitter-auditor"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_discover",
+                  "output": {
+                    "total_indexed_tools": 411,
+                    "total_indexed_servers": 44,
+                    "matched_count": 3,
+                    "next_action": "MANDATORY NEXT STEP: Call ONLY tool_search_read_skill(uri) first using the hit's skill_uri to load the required rules. Do NOT call tool_search_invoke in the same turn; wait for the skill content first.",
+                    "hits": [
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "audit_code_weight",
+                        "role_summary": "Détecte les fichiers >250/350 lignes (Règle #5). Guide : skill://10_code_splitter_auditor/tools/audit_code_weight",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "code_splitter_ping",
+                        "role_summary": "Vérifie la réactivité du serveur MCP 10. Guide : skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "generate_split_blueprint",
+                        "role_summary": "Génère un plan de découpage modulaire par AST. Guide : skill://10_code_splitter_auditor/tools/generate_split_blueprint",
+                        "required_args": [
+                          "file_path"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 2,
+              "prompt_tokens": 2951,
+              "eval_tokens": 118,
+              "latency_ms": 925,
+              "tool_calls": [
+                {
+                  "id": "toolu_01VCWcetohx9FN2Q4AnPqrNz",
+                  "name": "tool_search_read_skill",
+                  "arguments": {
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping"
+                  }
+                }
+              ],
+              "content": "The discovery returned a mandatory step: load the skill guide before invoking. I'll read the ping tool's guide first.",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_read_skill",
+                  "output": {
+                    "status": "OK",
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                    "mimeType": "text/markdown",
+                    "text": "---\nname: code_splitter_ping\nuri: skill://10_code_splitter_auditor/tools/code_splitter_ping\nglobal_skill_uri: skill://10_code_splitter_auditor/global\ndescription: \"Vérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\"\n---\n\n# Tool Skill — `code_splitter_ping`\n\n- **Serveur :** `10_code_splitter_auditor`\n- **URI :** `skill://10_code_splitter_auditor/tools/code_splitter_ping`\n- **Skill Global :** `skill://10_code_splitter_auditor/global`\n\n## Micro-Prompt & Pipeline (INV-07)\n\nVérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\n\n## Paramètres d'Entrée\n\n- Aucun paramètre requis.\n"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 3,
+              "prompt_tokens": 3532,
+              "eval_tokens": 119,
+              "latency_ms": 1111,
+              "tool_calls": [
+                {
+                  "id": "toolu_01ACwgot1a7wgfYTgzfoJ3Ep",
+                  "name": "tool_search_invoke",
+                  "arguments": {
+                    "server_id": "10-code-splitter-auditor",
+                    "tool_name": "code_splitter_ping",
+                    "arguments": {}
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_invoke",
+                  "output": {
+                    "status": "HEALTHY",
+                    "version": "1.0.0",
+                    "server": "10-code-splitter-auditor",
+                    "architecture": "TRI_CANAL_CLEAN_SOA"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 4,
+              "prompt_tokens": 3720,
+              "eval_tokens": 243,
+              "latency_ms": 1577,
+              "tool_calls": [],
+              "content": "The code splitter auditor (server `10-code-splitter-auditor`) is **HEALTHY**.\n\n- **Status:** `HEALTHY`\n- **Version:** `1.0.0`\n- **Architecture:** `TRI_CANAL_CLEAN_SOA`\n\nThe ping returns only these four fields, so I can't say more about the architecture than that label. The name suggests a three-channel clean service-oriented design, but the server doesn't document it.",
+              "tool_responses": []
+            }
+          ]
+        },
+        {
+          "mode": "C_gateway_6",
+          "http_error": null,
+          "injections_count": 4,
+          "cum_prompt": 12585,
+          "cum_eval": 619,
+          "total_ms": 4232,
+          "discover_turn": 1,
+          "invoke_turn": 3,
+          "real_ping_ok": true,
+          "sequence_ok": true,
+          "valid": true,
+          "turns": [
+            {
+              "turn": 1,
+              "prompt_tokens": 2386,
+              "eval_tokens": 120,
+              "latency_ms": 852,
+              "tool_calls": [
+                {
+                  "id": "toolu_01QjWLicXaPDZYrpKJ9Qk7Fn",
+                  "name": "tool_search_discover",
+                  "arguments": {
+                    "query": "code splitter auditor health status architecture",
+                    "server_filter": "10-code-splitter-auditor"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_discover",
+                  "output": {
+                    "total_indexed_tools": 411,
+                    "total_indexed_servers": 44,
+                    "matched_count": 3,
+                    "next_action": "MANDATORY NEXT STEP: Call ONLY tool_search_read_skill(uri) first using the hit's skill_uri to load the required rules. Do NOT call tool_search_invoke in the same turn; wait for the skill content first.",
+                    "hits": [
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "audit_code_weight",
+                        "role_summary": "Détecte les fichiers >250/350 lignes (Règle #5). Guide : skill://10_code_splitter_auditor/tools/audit_code_weight",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "code_splitter_ping",
+                        "role_summary": "Vérifie la réactivité du serveur MCP 10. Guide : skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "generate_split_blueprint",
+                        "role_summary": "Génère un plan de découpage modulaire par AST. Guide : skill://10_code_splitter_auditor/tools/generate_split_blueprint",
+                        "required_args": [
+                          "file_path"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 2,
+              "prompt_tokens": 2951,
+              "eval_tokens": 116,
+              "latency_ms": 959,
+              "tool_calls": [
+                {
+                  "id": "toolu_01A18cH2BWGwvur8DXhb9sgN",
+                  "name": "tool_search_read_skill",
+                  "arguments": {
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping"
+                  }
+                }
+              ],
+              "content": "The discovery returned a mandatory step: load the skill guide before invoking. I'll do that for the ping tool.",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_read_skill",
+                  "output": {
+                    "status": "OK",
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                    "mimeType": "text/markdown",
+                    "text": "---\nname: code_splitter_ping\nuri: skill://10_code_splitter_auditor/tools/code_splitter_ping\nglobal_skill_uri: skill://10_code_splitter_auditor/global\ndescription: \"Vérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\"\n---\n\n# Tool Skill — `code_splitter_ping`\n\n- **Serveur :** `10_code_splitter_auditor`\n- **URI :** `skill://10_code_splitter_auditor/tools/code_splitter_ping`\n- **Skill Global :** `skill://10_code_splitter_auditor/global`\n\n## Micro-Prompt & Pipeline (INV-07)\n\nVérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\n\n## Paramètres d'Entrée\n\n- Aucun paramètre requis.\n"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 3,
+              "prompt_tokens": 3530,
+              "eval_tokens": 119,
+              "latency_ms": 856,
+              "tool_calls": [
+                {
+                  "id": "toolu_01LRQQyEkfyovDjdJZV53kvT",
+                  "name": "tool_search_invoke",
+                  "arguments": {
+                    "server_id": "10-code-splitter-auditor",
+                    "tool_name": "code_splitter_ping",
+                    "arguments": {}
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_invoke",
+                  "output": {
+                    "status": "HEALTHY",
+                    "version": "1.0.0",
+                    "server": "10-code-splitter-auditor",
+                    "architecture": "TRI_CANAL_CLEAN_SOA"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 4,
+              "prompt_tokens": 3718,
+              "eval_tokens": 264,
+              "latency_ms": 1565,
+              "tool_calls": [],
+              "content": "The code splitter auditor (server `10-code-splitter-auditor`) is **HEALTHY**.\n\n- **Status:** `HEALTHY`\n- **Version:** `1.0.0`\n- **Architecture:** `TRI_CANAL_CLEAN_SOA`\n\nThe server's ping tool returns only these three fields, so I can't tell you more about what the \"TRI_CANAL_CLEAN_SOA\" architecture consists of from this check alone.",
+              "tool_responses": []
+            }
+          ]
+        }
+      ]
+    },
+    "google/gemini-3.8-flash": {
+      "A_classic_411": [
+        {
+          "mode": "A_classic_411",
+          "http_error": {
+            "http_error": 400,
+            "error_body": "{\"error\":{\"message\":\"Provider returned error\",\"code\":400,\"metadata\":{\"raw\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 400,\\n    \\\"message\\\": \\\"* GenerateContentRequest.tools[0].function_declarations[0].name: Invalid function name. Must start with a letter or an underscore. Must be alphameric (a-z, A-Z, 0-9), underscores (_), dots (.), colons (:), or dashes (-), with a maximum length of 128.\\\\n\\\",\\n    \\\"status\\\": \\\"INVALID_ARGUMENT\\\"\\n  }\\n}\\n\",\"provider_name\":\"Google AI Studio\",\"is_byok\":false,\"provider_error_code\":\"400\",\"previous_errors\":[{\"code\":400,\"message\":\"Provider returned error\",\"provider_name",
+            "latency_ms": 505
+          },
+          "injections_count": 0,
+          "cum_prompt": 0,
+          "cum_eval": 0,
+          "total_ms": 0,
+          "discover_turn": null,
+          "invoke_turn": null,
+          "real_ping_ok": false,
+          "sequence_ok": false,
+          "valid": false,
+          "turns": []
+        }
+      ],
+      "C_gateway_6": [
+        {
+          "mode": "C_gateway_6",
+          "http_error": null,
+          "injections_count": 5,
+          "cum_prompt": 10084,
+          "cum_eval": 728,
+          "total_ms": 13407,
+          "discover_turn": 1,
+          "invoke_turn": 3,
+          "real_ping_ok": true,
+          "sequence_ok": true,
+          "valid": true,
+          "turns": [
+            {
+              "turn": 1,
+              "prompt_tokens": 1271,
+              "eval_tokens": 116,
+              "latency_ms": 3404,
+              "tool_calls": [
+                {
+                  "id": "call_11892421523804798082",
+                  "name": "tool_search_discover",
+                  "arguments": {
+                    "query": "code splitter auditor health status architecture",
+                    "server_filter": "10-code-splitter-auditor"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_discover",
+                  "output": {
+                    "total_indexed_tools": 411,
+                    "total_indexed_servers": 44,
+                    "matched_count": 3,
+                    "next_action": "MANDATORY NEXT STEP: Call ONLY tool_search_read_skill(uri) first using the hit's skill_uri to load the required rules. Do NOT call tool_search_invoke in the same turn; wait for the skill content first.",
+                    "hits": [
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "audit_code_weight",
+                        "role_summary": "Détecte les fichiers >250/350 lignes (Règle #5). Guide : skill://10_code_splitter_auditor/tools/audit_code_weight",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "code_splitter_ping",
+                        "role_summary": "Vérifie la réactivité du serveur MCP 10. Guide : skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "generate_split_blueprint",
+                        "role_summary": "Génère un plan de découpage modulaire par AST. Guide : skill://10_code_splitter_auditor/tools/generate_split_blueprint",
+                        "required_args": [
+                          "file_path"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 2,
+              "prompt_tokens": 1652,
+              "eval_tokens": 205,
+              "latency_ms": 2956,
+              "tool_calls": [
+                {
+                  "id": "call_4212941256189067060",
+                  "name": "tool_search_read_skill",
+                  "arguments": {
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_read_skill",
+                  "output": {
+                    "status": "OK",
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                    "mimeType": "text/markdown",
+                    "text": "---\nname: code_splitter_ping\nuri: skill://10_code_splitter_auditor/tools/code_splitter_ping\nglobal_skill_uri: skill://10_code_splitter_auditor/global\ndescription: \"Vérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\"\n---\n\n# Tool Skill — `code_splitter_ping`\n\n- **Serveur :** `10_code_splitter_auditor`\n- **URI :** `skill://10_code_splitter_auditor/tools/code_splitter_ping`\n- **Skill Global :** `skill://10_code_splitter_auditor/global`\n\n## Micro-Prompt & Pipeline (INV-07)\n\nVérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\n\n## Paramètres d'Entrée\n\n- Aucun paramètre requis.\n"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 3,
+              "prompt_tokens": 2147,
+              "eval_tokens": 132,
+              "latency_ms": 2408,
+              "tool_calls": [
+                {
+                  "id": "call_8297681701707994330",
+                  "name": "tool_search_invoke",
+                  "arguments": {
+                    "server_id": "10-code-splitter-auditor",
+                    "tool_name": "code_splitter_ping",
+                    "arguments": {}
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_invoke",
+                  "output": {
+                    "status": "HEALTHY",
+                    "version": "1.0.0",
+                    "server": "10-code-splitter-auditor",
+                    "architecture": "TRI_CANAL_CLEAN_SOA"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 4,
+              "prompt_tokens": 2304,
+              "eval_tokens": 119,
+              "latency_ms": 2227,
+              "tool_calls": [
+                {
+                  "id": "call_15046898355780590363",
+                  "name": "tool_search_read_skill",
+                  "arguments": {
+                    "uri": "skill://10_code_splitter_auditor/global"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_read_skill",
+                  "output": {
+                    "status": "OK",
+                    "uri": "skill://10_code_splitter_auditor/global",
+                    "mimeType": "text/markdown",
+                    "text": "---\nname: 10_code_splitter_auditor-global\nuri: skill://10_code_splitter_auditor/global\ndescription: \"Auditeur de budget de lignes (< 350L, Règle #5) et générateur de plans de découpage modulaire.\"\n---\n\n# Skill Global — `10_code_splitter_auditor`\n\n- **URI Globale :** `skill://10_code_splitter_auditor/global`\n- **Résumé :** Auditeur de budget de lignes (< 350L, Règle #5) et générateur de plans de découpage modulaire.\n\n## Carte des Skills par Outil (`skill://10_code_splitter_auditor/tools/<outil>`)\n\n- `code_splitter_ping` : `skill://10_code_splitter_auditor/tools/code_splitter_ping`\n- `audit_code_weight` : `skill://10_code_splitter_auditor/tools/audit_code_weight`\n- `generate_split_blueprint` : `skill://10_code_splitter_auditor/tools/generate_split_blueprint`\n"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 5,
+              "prompt_tokens": 2710,
+              "eval_tokens": 156,
+              "latency_ms": 2412,
+              "tool_calls": [],
+              "content": "The health status and details for the **Code Splitter Auditor** (`10-code-splitter-auditor`) MCP server are as follows:\n\n* **Status:** `HEALTHY`\n* **Architecture:** `TRI_CANAL_CLEAN_SOA`\n* **Version:** `1.0.0`\n* **Server ID:** `10-code-splitter-auditor`",
+              "tool_responses": []
+            }
+          ]
+        },
+        {
+          "mode": "C_gateway_6",
+          "http_error": null,
+          "injections_count": 5,
+          "cum_prompt": 10000,
+          "cum_eval": 552,
+          "total_ms": 18878,
+          "discover_turn": 1,
+          "invoke_turn": 4,
+          "real_ping_ok": true,
+          "sequence_ok": true,
+          "valid": true,
+          "turns": [
+            {
+              "turn": 1,
+              "prompt_tokens": 1271,
+              "eval_tokens": 122,
+              "latency_ms": 4237,
+              "tool_calls": [
+                {
+                  "id": "call_9866666606251156397",
+                  "name": "tool_search_discover",
+                  "arguments": {
+                    "query": "health status architecture code splitter auditor",
+                    "server_filter": "10-code-splitter-auditor"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_discover",
+                  "output": {
+                    "total_indexed_tools": 411,
+                    "total_indexed_servers": 44,
+                    "matched_count": 3,
+                    "next_action": "MANDATORY NEXT STEP: Call ONLY tool_search_read_skill(uri) first using the hit's skill_uri to load the required rules. Do NOT call tool_search_invoke in the same turn; wait for the skill content first.",
+                    "hits": [
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "audit_code_weight",
+                        "role_summary": "Détecte les fichiers >250/350 lignes (Règle #5). Guide : skill://10_code_splitter_auditor/tools/audit_code_weight",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "code_splitter_ping",
+                        "role_summary": "Vérifie la réactivité du serveur MCP 10. Guide : skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "generate_split_blueprint",
+                        "role_summary": "Génère un plan de découpage modulaire par AST. Guide : skill://10_code_splitter_auditor/tools/generate_split_blueprint",
+                        "required_args": [
+                          "file_path"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 2,
+              "prompt_tokens": 1658,
+              "eval_tokens": 146,
+              "latency_ms": 3278,
+              "tool_calls": [
+                {
+                  "id": "call_1211029855113343391",
+                  "name": "tool_search_read_skill",
+                  "arguments": {
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_read_skill",
+                  "output": {
+                    "status": "OK",
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                    "mimeType": "text/markdown",
+                    "text": "---\nname: code_splitter_ping\nuri: skill://10_code_splitter_auditor/tools/code_splitter_ping\nglobal_skill_uri: skill://10_code_splitter_auditor/global\ndescription: \"Vérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\"\n---\n\n# Tool Skill — `code_splitter_ping`\n\n- **Serveur :** `10_code_splitter_auditor`\n- **URI :** `skill://10_code_splitter_auditor/tools/code_splitter_ping`\n- **Skill Global :** `skill://10_code_splitter_auditor/global`\n\n## Micro-Prompt & Pipeline (INV-07)\n\nVérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\n\n## Paramètres d'Entrée\n\n- Aucun paramètre requis.\n"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 3,
+              "prompt_tokens": 2094,
+              "eval_tokens": 61,
+              "latency_ms": 6655,
+              "tool_calls": [
+                {
+                  "id": "call_13375156964403091655",
+                  "name": "tool_search_read_skill",
+                  "arguments": {
+                    "uri": "skill://10_code_splitter_auditor/global"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_read_skill",
+                  "output": {
+                    "status": "OK",
+                    "uri": "skill://10_code_splitter_auditor/global",
+                    "mimeType": "text/markdown",
+                    "text": "---\nname: 10_code_splitter_auditor-global\nuri: skill://10_code_splitter_auditor/global\ndescription: \"Auditeur de budget de lignes (< 350L, Règle #5) et générateur de plans de découpage modulaire.\"\n---\n\n# Skill Global — `10_code_splitter_auditor`\n\n- **URI Globale :** `skill://10_code_splitter_auditor/global`\n- **Résumé :** Auditeur de budget de lignes (< 350L, Règle #5) et générateur de plans de découpage modulaire.\n\n## Carte des Skills par Outil (`skill://10_code_splitter_auditor/tools/<outil>`)\n\n- `code_splitter_ping` : `skill://10_code_splitter_auditor/tools/code_splitter_ping`\n- `audit_code_weight` : `skill://10_code_splitter_auditor/tools/audit_code_weight`\n- `generate_split_blueprint` : `skill://10_code_splitter_auditor/tools/generate_split_blueprint`\n"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 4,
+              "prompt_tokens": 2442,
+              "eval_tokens": 68,
+              "latency_ms": 1818,
+              "tool_calls": [
+                {
+                  "id": "call_13155140932122416690",
+                  "name": "tool_search_invoke",
+                  "arguments": {
+                    "server_id": "10-code-splitter-auditor",
+                    "arguments": {},
+                    "tool_name": "code_splitter_ping"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_invoke",
+                  "output": {
+                    "status": "HEALTHY",
+                    "version": "1.0.0",
+                    "server": "10-code-splitter-auditor",
+                    "architecture": "TRI_CANAL_CLEAN_SOA"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 5,
+              "prompt_tokens": 2535,
+              "eval_tokens": 155,
+              "latency_ms": 2890,
+              "tool_calls": [],
+              "content": "The health check for the **Code Splitter Auditor** MCP server (`10-code-splitter-auditor`) has been performed successfully:\n\n- **Server ID:** `10-code-splitter-auditor`\n- **Status:** `HEALTHY`\n- **Architecture:** `TRI_CANAL_CLEAN_SOA`\n- **Version:** `1.0.0`",
+              "tool_responses": []
+            }
+          ]
+        },
+        {
+          "mode": "C_gateway_6",
+          "http_error": null,
+          "injections_count": 5,
+          "cum_prompt": 9968,
+          "cum_eval": 529,
+          "total_ms": 14780,
+          "discover_turn": 1,
+          "invoke_turn": 4,
+          "real_ping_ok": true,
+          "sequence_ok": true,
+          "valid": true,
+          "turns": [
+            {
+              "turn": 1,
+              "prompt_tokens": 1271,
+              "eval_tokens": 120,
+              "latency_ms": 4761,
+              "tool_calls": [
+                {
+                  "id": "call_11901819130153573069",
+                  "name": "tool_search_discover",
+                  "arguments": {
+                    "query": "health status code splitter auditor",
+                    "server_filter": "10-code-splitter-auditor"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_discover",
+                  "output": {
+                    "total_indexed_tools": 411,
+                    "total_indexed_servers": 44,
+                    "matched_count": 3,
+                    "next_action": "MANDATORY NEXT STEP: Call ONLY tool_search_read_skill(uri) first using the hit's skill_uri to load the required rules. Do NOT call tool_search_invoke in the same turn; wait for the skill content first.",
+                    "hits": [
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "audit_code_weight",
+                        "role_summary": "Détecte les fichiers >250/350 lignes (Règle #5). Guide : skill://10_code_splitter_auditor/tools/audit_code_weight",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "code_splitter_ping",
+                        "role_summary": "Vérifie la réactivité du serveur MCP 10. Guide : skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                        "required_args": []
+                      },
+                      {
+                        "server_id": "10-code-splitter-auditor",
+                        "tool_name": "generate_split_blueprint",
+                        "role_summary": "Génère un plan de découpage modulaire par AST. Guide : skill://10_code_splitter_auditor/tools/generate_split_blueprint",
+                        "required_args": [
+                          "file_path"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 2,
+              "prompt_tokens": 1656,
+              "eval_tokens": 147,
+              "latency_ms": 2872,
+              "tool_calls": [
+                {
+                  "id": "call_14697048448985828650",
+                  "name": "tool_search_read_skill",
+                  "arguments": {
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_read_skill",
+                  "output": {
+                    "status": "OK",
+                    "uri": "skill://10_code_splitter_auditor/tools/code_splitter_ping",
+                    "mimeType": "text/markdown",
+                    "text": "---\nname: code_splitter_ping\nuri: skill://10_code_splitter_auditor/tools/code_splitter_ping\nglobal_skill_uri: skill://10_code_splitter_auditor/global\ndescription: \"Vérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\"\n---\n\n# Tool Skill — `code_splitter_ping`\n\n- **Serveur :** `10_code_splitter_auditor`\n- **URI :** `skill://10_code_splitter_auditor/tools/code_splitter_ping`\n- **Skill Global :** `skill://10_code_splitter_auditor/global`\n\n## Micro-Prompt & Pipeline (INV-07)\n\nVérifie la réactivité du serveur MCP 10. PARTIE 2 — PIPELINES : 1. [CET OUTIL : code_splitter_ping] -> 2. audit_code_weight.\n\n## Paramètres d'Entrée\n\n- Aucun paramètre requis.\n"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 3,
+              "prompt_tokens": 2093,
+              "eval_tokens": 50,
+              "latency_ms": 1725,
+              "tool_calls": [
+                {
+                  "id": "call_11654576765302343966",
+                  "name": "tool_search_read_skill",
+                  "arguments": {
+                    "uri": "skill://10_code_splitter_auditor/global"
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_read_skill",
+                  "output": {
+                    "status": "OK",
+                    "uri": "skill://10_code_splitter_auditor/global",
+                    "mimeType": "text/markdown",
+                    "text": "---\nname: 10_code_splitter_auditor-global\nuri: skill://10_code_splitter_auditor/global\ndescription: \"Auditeur de budget de lignes (< 350L, Règle #5) et générateur de plans de découpage modulaire.\"\n---\n\n# Skill Global — `10_code_splitter_auditor`\n\n- **URI Globale :** `skill://10_code_splitter_auditor/global`\n- **Résumé :** Auditeur de budget de lignes (< 350L, Règle #5) et générateur de plans de découpage modulaire.\n\n## Carte des Skills par Outil (`skill://10_code_splitter_auditor/tools/<outil>`)\n\n- `code_splitter_ping` : `skill://10_code_splitter_auditor/tools/code_splitter_ping`\n- `audit_code_weight` : `skill://10_code_splitter_auditor/tools/audit_code_weight`\n- `generate_split_blueprint` : `skill://10_code_splitter_auditor/tools/generate_split_blueprint`\n"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 4,
+              "prompt_tokens": 2430,
+              "eval_tokens": 63,
+              "latency_ms": 2897,
+              "tool_calls": [
+                {
+                  "id": "call_2038759434631897781",
+                  "name": "tool_search_invoke",
+                  "arguments": {
+                    "tool_name": "code_splitter_ping",
+                    "server_id": "10-code-splitter-auditor",
+                    "arguments": {}
+                  }
+                }
+              ],
+              "content": "",
+              "tool_responses": [
+                {
+                  "tool": "tool_search_invoke",
+                  "output": {
+                    "status": "HEALTHY",
+                    "version": "1.0.0",
+                    "server": "10-code-splitter-auditor",
+                    "architecture": "TRI_CANAL_CLEAN_SOA"
+                  }
+                }
+              ]
+            },
+            {
+              "turn": 5,
+              "prompt_tokens": 2518,
+              "eval_tokens": 149,
+              "latency_ms": 2525,
+              "tool_calls": [],
+              "content": "The health status check for the **Code Splitter Auditor MCP Server** (`10-code-splitter-auditor`) returned the following details:\n\n- **Server ID:** `10-code-splitter-auditor`\n- **Status:** `HEALTHY`\n- **Architecture:** `TRI_CANAL_CLEAN_SOA`\n- **Version:** `1.0.0`",
+              "tool_responses": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
