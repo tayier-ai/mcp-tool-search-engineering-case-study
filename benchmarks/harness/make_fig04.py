@@ -9,7 +9,7 @@ ROOT = Path.cwd()
 RAW = ROOT / "articles" / "25_MCP_36_TOOL_SEARCH" / "doc_source" / "openrouter_small_models_temp_2026-12-03.json"
 OUT_DIRS = [
     ROOT / "articles" / "25_MCP_36_TOOL_SEARCH" / "publication" / "media",
-    Path(r"C:\Users\ntpar\.gemini\antigravity\brain\ce45569a-a55d-42a6-a8c6-76b8c238b2c1\scratch\mcp-tool-search-engineering-case-study\assets\diagrams"),
+    Path(__file__).resolve().parents[2] / "assets" / "diagrams",
 ]
 BG, FG, CY, GR, AM, PP, GY = "#0B1120", "#E6EDF7", "#22D3EE", "#34D399", "#F59E0B", "#A78BFA", "#94A3B8"
 

@@ -1,4 +1,4 @@
-# Matière Première & Synthèse — Projet #36 : `snorbik-tool-search-codemode-mcp`
+# Matière Première & Synthèse — Projet #36 : `tool-search-codemode-mcp`
 
 > **Date :** `2026-11-30` — **Version :** `v1`  
 > **Topic :** Pourquoi j'ai fabriqué une passerelle MCP Tool Search + 2-Level Skills over MCP + Sandboxed Code Mode, et comment la tester en open source.
@@ -20,10 +20,10 @@
 
 ## 2. Synthèse Analytique (Audit du Code & du Repo Public)
 
-- **Repo public :** `https://github.com/snorbik-ai/snorbik-tool-search-codemode-mcp`
-- **Release vérifiée :** `v1.2.0` (`snorbik_tool_search_codemode_mcp-1.2.0-py3-none-any.whl`)
+- **Repo public :** `https://github.com/tayier-ai/tool-search-codemode-mcp`
+- **Release vérifiée :** `v1.2.0` (`tool_search_codemode_mcp-1.2.0-py3-none-any.whl`)
 - **Licence & Stack :** MIT, Python >= 3.11, dépendance unique `pydantic>=2.6.0`.
 - **Architecture Clean (7 Use Cases atomiques) :**
   - `DiscoverToolsUseCase`, `InspectWorkflowUseCase`, `InvokeMcpToolUseCase`, `ExecuteCodeModePipelineUseCase`, `ReadSkillResourceUseCase`, `BuildDeferredToolsPayloadUseCase`, `InitWorkspaceConfigUseCase`.
 - **Tests vérifiés :** 19/19 tests passés dans le monorepo ; 11 passés / 4 skippés en mode standalone public.
-- **Audit anti-fuite :** 0 référence interne (`batihome`, `axesteel`, clés API, chemins locaux) dans le repo public.
+- **Audit anti-fuite :** 0 référence interne (noms de projets internes, clés API, chemins locaux) dans le repo public.

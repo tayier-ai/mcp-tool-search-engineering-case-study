@@ -54,4 +54,4 @@ Conformément au plan de consolidation :
   3. `04_model_comparison_report_v1_2026-12-02.md`
   4. [05_rapport_observation_faiblesses_et_ameliorations_v1_2026-12-02.md](./report-05.md)
   5. [06_rapport_validation_finale_3x_v1_2026-12-02.md](./report-06.md)
-- **Prochaine étape :** Commit/tag `v1.3.0` sur GitHub (`snorbik-tool-search-codemode-mcp`) puis rédaction/publication de l'article **DEV.to** avec ces chiffres honnêtes et reproductibles.
+- **Prochaine étape :** Commit/tag `v1.3.0` sur GitHub (`tool-search-codemode-mcp`) puis rédaction/publication de l'article **DEV.to** avec ces chiffres honnêtes et reproductibles.

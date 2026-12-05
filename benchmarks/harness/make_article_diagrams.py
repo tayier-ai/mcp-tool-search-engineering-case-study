@@ -11,7 +11,7 @@ ROOT = Path.cwd()
 RAW = ROOT / "articles" / "25_MCP_36_TOOL_SEARCH" / "doc_source"
 OUT_DIRS = [
     ROOT / "articles" / "25_MCP_36_TOOL_SEARCH" / "publication" / "media",
-    Path(r"C:\Users\ntpar\.gemini\antigravity\brain\ce45569a-a55d-42a6-a8c6-76b8c238b2c1\scratch\mcp-tool-search-engineering-case-study\assets\diagrams"),
+    Path(__file__).resolve().parents[2] / "assets" / "diagrams",
 ]
 for d in OUT_DIRS:
     d.mkdir(parents=True, exist_ok=True)

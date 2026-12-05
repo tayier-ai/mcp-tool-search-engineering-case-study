@@ -14,5 +14,5 @@
 
 - Ne citer dans les publications que les chiffres vérifiés :
   - Benchmarks publics Anthropic (85 %–96 % de réduction d'overhead, 49 % -> 74 % / 79,5 % -> 88,1 % de précision).
-  - Caractéristiques exactes du repo `snorbik-ai/snorbik-tool-search-codemode-mcp` v1.2.0 (`MIT`, Python `>=3.11`, `pydantic>=2.6.0`, 7 Use Cases, 19 tests passés en local / 11 standalone).
+  - Caractéristiques exactes du repo `tayier-ai/tool-search-codemode-mcp` v1.2.0 (`MIT`, Python `>=3.11`, `pydantic>=2.6.0`, 7 Use Cases, 19 tests passés en local / 11 standalone).
   - Ne pas exposer de noms de serveurs internes privés.
