@@ -13,7 +13,7 @@
 - **RAM totale :** `16 347 848 704` octets (`~15,2 GiB`)
 - **Runtime local :** Ollama `0.40.13` (`127.0.0.1:11434`, exécution séquentielle sans processus concurrent)
 - **Modèle testé :** `qwen2.5:1.5b` (`986 MB`, `temperature: 0`, `num_ctx: 4096`)
-- **Audit Poids de Code (`10-code-splitter-auditor`, `audit_code_weight`) :**
+- **Audit Poids de Code (`target-server-alpha`, `check_module_metrics`) :**
   - `30` fichiers scannés (`82,09 ms`) : **`29` conformes**, **`1` alerte** (`core/infrastructure/fleet_catalog_ast_scanner.py` à `311` lignes, seuil alerte `250`, critique `350`), **`0` critique**.
 - **Audit `codefocus_scan` :** timeout après `3m0s` (non exploitable sur cet appel).
 

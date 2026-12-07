@@ -1,9 +1,9 @@
 # Rapport 09 — Flotte Réelle (`44` Serveurs, `411` Outils, `stdio` JSON-RPC 2.0 Direct)
 
 - **Date :** `2026-12-04`
-- **Cible :** Passerelle MCP `#36` (`v1.3.0`) indexant l'ensemble réel du workspace (`44` serveurs, `411` outils) et invoquant réellement `10-code-splitter-auditor.code_splitter_ping` en `stdio` JSON-RPC 2.0 (**zéro stub, zéro mock**).
+- **Cible :** Passerelle MCP `#36` (`v1.3.0`) indexant l'ensemble réel du workspace (`44` serveurs, `411` outils) et invoquant réellement `target-server-alpha.service_health_ping` en `stdio` JSON-RPC 2.0 (**zéro stub, zéro mock**).
 - **Données brutes :** [real_411_fleet_benchmark_2026-12-04.json](../benchmarks/raw-data/real_411_fleet_benchmark_2026-12-04.json)
-- **Tâche :** `"Check the health status of the code splitter auditor MCP server and tell me its exact status and architecture."` → réponse réelle du serveur : `{"status": "HEALTHY", "version": "1.0.0", "server": "10-code-splitter-auditor", "architecture": "TRI_CANAL_CLEAN_SOA"}`.
+- **Tâche :** `"Check the health status of the target server alpha MCP server and tell me its exact status and architecture."` → réponse réelle du serveur : `{"status": "HEALTHY", "version": "1.0.0", "server": "target-server-alpha", "architecture": "CLEAN_MODULAR_ARCHITECTURE"}`.
 
 ---
 
@@ -22,5 +22,5 @@
 ## 2. Ce que ce test réel à 411 outils démontre
 
 1. **Passage de l'hypothèse à la preuve mesurée :** à `25` outils, le Gateway `#36` consommait plus de tokens cumulés que `A` sur OpenAI/Anthropic/Google. À **`411` outils réels**, le Gateway réduit les **tokens cumulés totaux de `-90,2 %` sur OpenAI et `-91,8 %` sur Anthropic** (`153 250` → `12 588` tokens pour un seul ping !), tout en restant à `~3,1 s` – `4,4 s` sur GPT-5.4-nano / Haiku 5.5.
-2. **Résilience de schéma sur Google Gemini (`HTTP 400` → `3/3 PASS`) :** sur une flotte réelle hétérogène, des noms d'outils préfixés par des chiffres font rejeter toute la requête en `HTTP 400` par Google AI Studio (`Invalid function name`). En n'exposant que `6` méta-outils normalisés (`tool_search_*`), la passerelle isole le LLM des irrégularités du parc sous-jacent et exécute quand même le serveur `10-code-splitter-auditor` en `stdio`.
-3. **Vérification de `read_skill` sur le terrain :** lors du tout premier essai avant correction du script de banc d'essai, `discover` sur le vrai parc a renvoyé `skill://10_code_splitter_auditor/tools/code_splitter_ping` ; les trois modèles ont spontanément appelé `tool_search_read_skill` avant `tool_search_invoke`, confirmant que le mécanisme s'active naturellement sur la vraie flotte.
+2. **Résilience de schéma sur Google Gemini (`HTTP 400` → `3/3 PASS`) :** sur une flotte réelle hétérogène, des noms d'outils préfixés par des chiffres font rejeter toute la requête en `HTTP 400` par Google AI Studio (`Invalid function name`). En n'exposant que `6` méta-outils normalisés (`tool_search_*`), la passerelle isole le LLM des irrégularités du parc sous-jacent et exécute quand même le serveur `target-server-alpha` en `stdio`.
+3. **Vérification de `read_skill` sur le terrain :** lors du tout premier essai avant correction du script de banc d'essai, `discover` sur le vrai parc a renvoyé `skill://target_server_alpha/tools/service_health_ping` ; les trois modèles ont spontanément appelé `tool_search_read_skill` avant `tool_search_invoke`, confirmant que le mécanisme s'active naturellement sur la vraie flotte.

@@ -1,5 +1,5 @@
-"""Real 411-tool / 44-server monorepo fleet benchmark: Config A (all 411 schemas) vs Config C (#36 Gateway + live stdio).
-No stubs or mocks: executes real 10-code-splitter-auditor.code_splitter_ping over stdio JSON-RPC 2.0.
+"""Real 411-tool / 44-server fleet benchmark: Config A (all 411 schemas) vs Config C (#36 Gateway + live stdio).
+No stubs or mocks: executes real target-server-alpha.service_health_ping over stdio JSON-RPC 2.0.
 """
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from canal_mcp.tools_metadata import TOOLS_METADATA
 from canal_sdk_cli.sdk import ToolSearchCodeModeSdk
 
 OUT_PATH = Path(__file__).resolve().parent.parent / "raw-data" / "real_411_fleet_benchmark_rerun.json"
-USER_TASK = "Check the health status of the code splitter auditor MCP server and tell me its exact status and architecture."
+USER_TASK = "Check the health status of the target server alpha MCP server and tell me its exact status and architecture."
 C_REPEATS = 3
 OPENROUTER_MODELS = [
     "openai/gpt-5.4-nano",
@@ -211,7 +211,7 @@ def run_config(
             targs = tc["arguments"] if isinstance(tc["arguments"], dict) else {}
             if mode == "A_classic_411":
                 srv_id, real_tname = name_map.get(tname, ("", tname))
-                if srv_id == "10-code-splitter-auditor" and real_tname == "code_splitter_ping":
+                if srv_id == "target-server-alpha" and real_tname == "service_health_ping":
                     out = sdk.invoke_tool(srv_id, real_tname, dict(targs))
                     if isinstance(out, dict) and out.get("status") == "HEALTHY":
                         invoke_turn = turn_idx
@@ -251,7 +251,7 @@ def run_config(
                     srv = str(targs.get("server_id", ""))
                     tn = str(targs.get("tool_name", ""))
                     # Enforce read-only safety in automated benchmark: only ping/list tools
-                    if tn == "code_splitter_ping":
+                    if tn == "service_health_ping":
                         out = sdk.invoke_tool(srv, tn, dict(targs.get("arguments") or {}))
                         if isinstance(out, dict) and out.get("status") == "HEALTHY":
                             invoke_turn = turn_idx

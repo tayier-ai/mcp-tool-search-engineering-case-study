@@ -105,7 +105,7 @@ Limit: this is injection 1 only. Cumulative prompt tokens and latency are in Tab
 
 ## Table G — Real 44-Server / 411-Tool Monorepo Fleet & Live `stdio` Execution (`12` runs)
 
-*Source: [`raw-data/real_411_fleet_benchmark_2026-12-04.json`](./raw-data/real_411_fleet_benchmark_2026-12-04.json) (real workspace fleet: `44` servers, `411` tools; raw JSON schema payload `A_classic_411 = 174,981` bytes vs `C_gateway_6 = 3,092` bytes (`-98.2%`); live `stdio` JSON-RPC 2.0 invocation of `10-code-splitter-auditor.code_splitter_ping`, zero stubs/mocks, `T=0.0`).*
+*Source: [`raw-data/real_411_fleet_benchmark_2026-12-04.json`](./raw-data/real_411_fleet_benchmark_2026-12-04.json) (real workspace fleet: `44` servers, `411` tools; raw JSON schema payload `A_classic_411 = 174,981` bytes vs `C_gateway_6 = 3,092` bytes (`-98.2%`); live `stdio` JSON-RPC 2.0 invocation of `target-server-alpha.service_health_ping`, zero stubs/mocks, `T=0.0`).*
 
 | Model | Config | Pass (`valid`) | Injections | Inj-1 Prompt Tokens | Total / Avg Prompt Cumul | Total / Avg Latency | Observed Outcome (`A → C`) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
