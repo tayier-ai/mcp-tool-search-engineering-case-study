@@ -3,7 +3,7 @@ title: 'Building an MCP Tool Search Gateway: What Three LLMs Taught Me About Con
 published: false
 description: 'Why I built a vendor-neutral MCP gateway next to the native tool-search features of Anthropic, OpenAI and Antigravity - with the injection-by-injection traces, the failures, the fixes, and the limits.'
 tags: mcp, ai, agents, opensource
-cover_image: https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/images/cover_article_25_v1_2026-12-02.jpg
+cover_image: https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/images/cover_article_25_en_v2_2026-12-07.jpg
 ---
 
 > I did not build another MCP server to add more tools. I built a gateway so that connecting more tools does not mean consuming more context - then I tested it on three LLMs to find out where it breaks. This article keeps the failures in.

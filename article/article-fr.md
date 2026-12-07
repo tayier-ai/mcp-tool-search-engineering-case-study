@@ -3,7 +3,7 @@ title: "Construire une passerelle MCP Tool Search : ce que trois LLM m'ont appri
 published: false
 description: "Pourquoi j'ai construit une passerelle MCP indépendante à côté des fonctions natives d'Anthropic, OpenAI et Antigravity - avec les traces injection par injection, les échecs, les corrections et les limites."
 tags: mcp, ia, agents, opensource
-cover_image: https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/images/cover_article_25_v1_2026-12-02.jpg
+cover_image: https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/images/cover_article_25_fr_v2_2026-12-07.jpg
 ---
 
 > Je n'ai pas créé un énième serveur MCP pour ajouter des outils. J'ai construit une passerelle pour que connecter plus d'outils ne veuille pas dire consommer plus de contexte - puis je l'ai testée sur trois LLM pour savoir où elle casse. Cet article garde les échecs.
