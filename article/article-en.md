@@ -4,6 +4,7 @@ published: false
 description: 'Why I built a vendor-neutral MCP gateway next to the native tool-search features of Anthropic, OpenAI and Antigravity - with the injection-by-injection traces, the failures, the fixes, and the limits.'
 tags: mcp, ai, agents, opensource
 cover_image: https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/images/cover_article_25_en_v2_2026-12-07.jpg
+ai_disclosure_level: some_ai
 ---
 
 > I did not build another MCP server to add more tools. I built a gateway so that connecting more tools does not mean consuming more context - then I tested it on three LLMs to find out where it breaks. This article keeps the failures in.
@@ -250,5 +251,7 @@ _(Note: internal document `07` was an editorial version audit and is omitted fro
 **About the author:** I am **Tayier**, an Applied AI & Forward Deployed Software Engineer focused on production LLM systems, MCP orchestration, evals, and AI security guardrails (Python/FastAPI, React/TypeScript, Docker, local Ollama & multi-provider APIs). Always happy to compare notes with engineering teams or explore Applied AI / Forward Deployed Engineer opportunities—reach out via [tayier-ia.fr](https://www.tayier-ia.fr) or [GitHub (@tayier-ai)](https://github.com/tayier-ai).
 
 **Key takeaway:** Across small local 4B models and cloud entry-tier models (`gpt-5.4-nano`, `claude-haiku-5.5`, `gemini-3.8-flash`), **the quality of runtime context and orchestration provided to the model can matter as much as model size**—provided it is paired with deterministic controls and reproducible benchmarks.
+
+*AI disclosure (`some_ai`): AI tools assisted with drafting, copyediting, and bilingual (EN/FR) translation of this article; system design, engineering execution, test verification, and all published benchmark metrics remain human-directed and verified directly against the raw JSON logs.*
 
 If you run this gateway on another host or model, open an issue and tell me where it breaks.

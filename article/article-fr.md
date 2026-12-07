@@ -4,6 +4,7 @@ published: false
 description: "Pourquoi j'ai construit une passerelle MCP indépendante à côté des fonctions natives d'Anthropic, OpenAI et Antigravity - avec les traces injection par injection, les échecs, les corrections et les limites."
 tags: mcp, ia, agents, opensource
 cover_image: https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/images/cover_article_25_fr_v2_2026-12-07.jpg
+ai_disclosure_level: some_ai
 ---
 
 > Je n'ai pas créé un énième serveur MCP pour ajouter des outils. J'ai construit une passerelle pour que connecter plus d'outils ne veuille pas dire consommer plus de contexte - puis je l'ai testée sur trois LLM pour savoir où elle casse. Cet article garde les échecs.
@@ -250,5 +251,7 @@ _(Note : le document interne `07` était un audit éditorial des versions préc�
 **À propos de l'auteur :** Je suis **Tayier**, ingénieur IA appliquée / Forward Deployed AI Engineer spécialisé en systèmes LLM de production, orchestration MCP, évaluations et sécurité IA (Python/FastAPI, React/TypeScript, Docker, Ollama local et API multi-fournisseurs). Ouvert aux échanges techniques et aux opportunités Applied AI / Forward Deployed Engineer : [tayier-ia.fr](https://www.tayier-ia.fr) · [GitHub (@tayier-ai)](https://github.com/tayier-ai).
 
 **Conclusion clé :** Des petits modèles locaux `4B` aux petits modèles cloud (`gpt-5.4-nano`, `claude-haiku-5.5`, `gemini-3.8-flash`), **la qualité de l'orchestration et du contexte fourni au modèle peut compter autant que la taille du modèle** — à condition de l'appuyer sur des contrôles déterministes et des benchmarks reproductibles.
+
+*Transparence IA (`some_ai`) : des outils d'IA ont contribué à la rédaction, à la révision linguistique et à la traduction bilingue (EN/FR) de cet article ; la conception système, l'exécution technique, les tests et la validation de chaque métrique publiée sur les journaux JSON bruts restent entièrement sous ma responsabilité.*
 
 Si vous l'essayez sur un autre hôte ou un autre modèle, ouvrez une issue et dites-moi où ça casse.
