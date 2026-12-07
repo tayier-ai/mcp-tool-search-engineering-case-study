@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+*_rerun.json
+.DS_Store
+Thumbs.db
