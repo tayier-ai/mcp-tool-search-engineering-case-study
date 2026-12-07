@@ -9,7 +9,7 @@ Editorial repository for the technical case study accompanying **[tayier-ai/tool
 
 ## Repository Contents
 
-- [`article/article-en.md`](./article/article-en.md) & [`article/article-fr.md`](./article/article-fr.md) — Full DEV.to engineering article (`v7.4`, English & French).
+- [`article/article-en.md`](./article/article-en.md) & [`article/article-fr.md`](./article/article-fr.md) — Full DEV.to engineering article (`v7.5`, English & French).
 - [`benchmarks/comparison-tables.md`](./benchmarks/comparison-tables.md) — Consolidated Tables A–G verified against 9 raw JSON logs (`90` main scored LLM runs + `1` isolated `qwen2.5:1.5b` Config C check = `91` recorded entries).
 - [`benchmarks/raw-data/`](./benchmarks/raw-data/) — Unedited JSON outputs from Baseline V1, `v1.3.0` single-run observation, `v1.3.0` `3x` validation, the 45-run cross-provider small-model & temperature campaign, and the `44`-server / `411`-tool real-fleet live `stdio` benchmark.
 - [`reports/`](./reports/) — 8 technical engineering reports preserved in full *(internal editorial audit `07` omitted)*:
