@@ -65,7 +65,7 @@ Ce que la passerelle ajoute à la découverte, structuré en **trois piliers** (
  (IDE/desktop)    (Ollama/vLLM)      (payloads defer_loading natifs)
 ```
 
-Organisation du code (Clean Architecture, un use case par fichier) : `core/domain` (entités, ports), `core/application` (discover, read skill, invoke, inspect workflow, code mode, build deferred payload, init workspace), `core/infrastructure` (scanner de catalogue, proxy stdio, adaptateur sandbox AST), points d'entrée `canal_mcp` (serveur stdio) et `canal_sdk_cli` (SDK + CLI). 23 fichiers source, 1 910 lignes.
+Organisation du code (Clean Architecture, un use case par fichier) : `core/domain` (entités, ports), `core/application` (discover, read skill, invoke, inspect workflow, code mode, build deferred payload, init workspace), `core/infrastructure` (scanner de catalogue, proxy stdio, adaptateur sandbox AST), points d'entrée `canal_mcp` (serveur stdio) et `canal_sdk_cli` (SDK + CLI). 25 fichiers source, 2 123 lignes.
 
 **Une « injection » est une requête envoyée au LLM.** L'historique est renvoyé à chaque fois, donc chaque injection est plus grosse que la précédente. Le cycle se termine à la première injection où le modèle répond en texte, sans appel d'outil.
 

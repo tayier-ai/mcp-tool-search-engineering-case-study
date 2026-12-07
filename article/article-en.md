@@ -65,7 +65,7 @@ What the gateway adds on top of discovery, organized in **three layers** (all 90
  (IDE/desktop)    (Ollama/vLLM)      (native defer_loading payloads)
 ```
 
-Code layout (Clean Architecture, one use case per file): `core/domain` (entities, ports), `core/application` (discover, read skill, invoke, inspect workflow, code mode, build deferred payload, init workspace), `core/infrastructure` (catalog scanner, stdio proxy, AST sandbox adapter), entry points `canal_mcp` (stdio server) and `canal_sdk_cli` (SDK + CLI). 23 source files, 1,910 lines.
+Code layout (Clean Architecture, one use case per file): `core/domain` (entities, ports), `core/application` (discover, read skill, invoke, inspect workflow, code mode, build deferred payload, init workspace), `core/infrastructure` (catalog scanner, stdio proxy, AST sandbox adapter), entry points `canal_mcp` (stdio server) and `canal_sdk_cli` (SDK + CLI). 25 source files, 2,123 lines.
 
 **An "injection" is one request sent to the LLM.** The conversation history is resent each time, so every injection is larger than the previous one. The cycle ends at the first injection where the model answers in text with no tool call.
 

@@ -676,7 +676,7 @@
               "eval_tokens": 256,
               "latency_ms": 1730,
               "tool_calls": [],
-              "content": "The target server alpha (server `target-server-alpha`) reports an exact status of **HEALTHY**.\n\n- **Version:** 1.0.0\n- **Architecture:** `CLEAN_MODULAR_ARCHITECTURE`\n\nThe ping tool only checks that the server responds, so this confirms reachability, not the health of its individual audit or blueprint tools. The server's skill guides don't describe what \"TRI_CANAL\" means, so I can't say more about the architecture than that label.",
+              "content": "The target server alpha (server `target-server-alpha`) reports an exact status of **HEALTHY**.\n\n- **Version:** 1.0.0\n- **Architecture:** `CLEAN_MODULAR_ARCHITECTURE`\n\nThe ping tool only checks that the server responds, so this confirms reachability, not the health of its individual audit or blueprint tools. The server's skill guides don't describe what \"CLEAN_MODULAR_ARCHITECTURE\" means, so I can't say more about the architecture than that label.",
               "tool_responses": []
             }
           ]
