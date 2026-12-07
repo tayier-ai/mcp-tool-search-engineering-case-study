@@ -15,7 +15,7 @@ cover_image: https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-enginee
 - **What I built:** `tool-search-codemode-mcp`, an independent gateway (6 meta-tools) that adds on-demand Skills, self-healing errors, an ordering gate and provider adapters - useful where native deferred loading is not available (local models, cost-optimised APIs, hosts without it).
 - **What I measured:** on 25 tools, injection 1 drops 21–60 % (local 4B 9/9, DeepSeek 7/9, small cloud models 45/45 at `T=0.0` & `T=0.7`), though cumulative latency stays higher at 25 tools; then on a **real 44-server / 411-tool workspace fleet** with **live `stdio` execution** (zero stub), the gateway cut total prompt tokens by **90.2 % on `gpt-5.4-nano`** (`66,435` → `6,513`) and **91.8 % on `claude-haiku-5.5`** (`153,250` → `12,588`), while bypassing an `HTTP 400` name error that broke direct loading on `gemini-3.8-flash` (`3/3` pass via gateway).
 - **What I did not do:** run inside an interactive IDE chat UI loop (the 411-tool test ran the real gateway over OpenRouter + real `stdio` child servers) or benchmark Anthropic/OpenAI native `defer_loading` head-to-head.
-- **Direct Links:** [Source Code (`v1.3.0`)](https://github.com/tayier-ai/tool-search-codemode-mcp) · [Release `v1.3.0` (`.whl`)](https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.0) · [Case Study & 8 Reports](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study) · [Comparison Tables (A–G)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md) · [9 Raw JSON Logs (`90` runs)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data)
+- **Direct Links:** [Source Code (`v1.3.1`)](https://github.com/tayier-ai/tool-search-codemode-mcp) · [Release `v1.3.1` (`.whl`)](https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.1) · [Case Study & 8 Reports](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study) · [Comparison Tables (A–G)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md) · [9 Raw JSON Logs (`90` runs)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data)
 
 ---
 
@@ -151,7 +151,7 @@ What this 45-run cross-provider campaign actually proved:
 
 ### Real-scale proof: 44 real servers, 411 real tools, and live `stdio` execution
 
-To test whether that scaling projection holds outside a 25-tool synthetic stub, I ran `#36` against my **real monorepo MCP fleet (`44` servers, `411` tools)** and had each LLM execute a real read-only `stdio` health ping (`10-code-splitter-auditor.code_splitter_ping` returning `{"status": "HEALTHY", "architecture": "TRI_CANAL_CLEAN_SOA"}`)—**zero stubs** (`T=0.0`, **`1` direct run `A` vs `3` gateway repeats `C` on `1` task**). Three separate metrics matter here: raw **JSON schema payload size** (`174,981` bytes upfront vs `3,092` bytes for the 6 gateway meta-tools, `-98.2%`), **Injection-1 prompt tokens**, and **cumulative prompt tokens** across all turns:
+To test whether that scaling projection holds outside a 25-tool synthetic stub, I ran `#36` against my **real monorepo MCP fleet (`44` servers, `411` tools)** and had each LLM execute a real read-only `stdio` health ping (`target-server-alpha.service_health_ping` returning `{"status": "HEALTHY", "architecture": "CLEAN_MODULAR_ARCHITECTURE"}`)—**zero stubs** (`T=0.0`, **`1` direct run `A` vs `3` gateway repeats `C` on `1` task**). Three separate metrics matter here: raw **JSON schema payload size** (`174,981` bytes upfront vs `3,092` bytes for the 6 gateway meta-tools, `-98.2%`), **Injection-1 prompt tokens**, and **cumulative prompt tokens** across all turns:
 
 ![Real 411-tool fleet vs Gateway #36](https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-engineering-case-study/main/assets/diagrams/fig_05_real_411_tools_vs_gateway.png)
 
@@ -164,11 +164,11 @@ To test whether that scaling projection holds outside a 25-tool synthetic stub, 
 What this real 411-tool test proved:
 
 1. **At 411 real tools, cumulative tokens drop by >90 %:** Unlike the 25-tool catalog, sending 411 schemas twice burned `66,435` tokens on `gpt-5.4-nano` and `153,250` tokens on `claude-haiku-5.5` for one ping—whereas Gateway `#36` passed **`9/9` (`100%`)** in **`6,513`–`12,588` total tokens** (at a `~0.4–1.3 s` latency cost on OpenAI/Anthropic).
-2. **Schema normalization matters on heterogeneous fleets:** Google AI Studio rejected the raw 411-tool list (`HTTP 400`) because real workspace directories start with digits (`01_...`), whereas exposing `#36`'s 6 normalized meta-tools routed cleanly to the underlying `10-code-splitter-auditor` server.
+2. **Schema normalization matters on heterogeneous fleets:** Google AI Studio rejected the raw 411-tool list (`HTTP 400`) because real workspace directories start with digits (`01_...`), whereas exposing `#36`'s 6 normalized meta-tools routed cleanly to the underlying `target-server-alpha` server.
 
 ## 6. Hard questions
 
-**Is the code real, or hard-coded?** The gateway is real code: 23 source files, `22` tests collected (`22 passed` in the monorepo, `15 passed, 7 skipped` in the standalone public repo because 7 integration tests target the full workspace fleet). The earlier 78 main runs (`25` tools, plus 1 isolated `qwen2.5:1.5b` Config C pre-check) used a deterministic stub target (`BenchProxy`) to isolate LLM orchestration; the follow-up **12 runs on 44 real servers / 411 tools** (`real_411_fleet_benchmark_2026-12-04.json`: `11` completed + `1` `HTTP 400` failure on Gemini direct) executed a **real child MCP server over `stdio` JSON-RPC 2.0** (`10-code-splitter-auditor.code_splitter_ping`) with zero stubs.
+**Is the code real, or hard-coded?** The gateway is real code (`v1.3.1` runtime release over the `v1.3.0` benchmarked core): Clean Architecture modules with **`20` standalone tests (`20 passed` standalone; `35 passed` including private monorepo integration tests)**. The earlier 78 main runs (`25` tools, plus 1 isolated `qwen2.5:1.5b` Config C pre-check) used a deterministic stub target (`BenchProxy`) to isolate LLM orchestration; the follow-up **12 runs on 44 real servers / 411 tools** (`real_411_fleet_benchmark_2026-12-04.json`: `11` completed + `1` `HTTP 400` failure on Gemini direct) executed a **real child MCP server over `stdio` JSON-RPC 2.0** (`target-server-alpha.service_health_ping`, anonymized public server identifier) with zero stubs.
 
 **Does it work in Antigravity / Cursor / Claude Desktop?** Partially verified: I tested the exact `mcp_config.json` stdio command from Antigravity locally end-to-end (`initialize`, `tools/list`, `skills/list`, `discover`, `read_skill`, `invoke`, `code_mode_execute` all succeeded against the 411-tool fleet), and verified the Antigravity schema cache (`54/55` configured servers = `513,189` bytes / `498` tools). Interactive IDE chat-UI loop testing across Cursor/Claude Desktop remains unverified.
 
@@ -215,8 +215,8 @@ To rerun the experiment (needs Ollama with `bonsai-2:4b` and an OpenRouter key):
 
 ### Repositories & Release
 
-- **Software Repository (Code, `16 passed, 7 skipped` standalone / `23 passed` monorepo `v1.3.x`, SDK, CLI):** https://github.com/tayier-ai/tool-search-codemode-mcp
-- **GitHub Release `v1.3.0` (`.whl` package):** https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.0
+- **Software Repository (Code, `20 passed` standalone / `35 passed` monorepo `v1.3.1`, SDK, CLI):** https://github.com/tayier-ai/tool-search-codemode-mcp
+- **GitHub Release `v1.3.1` (`.whl` package):** https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.1
 - **Engineering Case Study Repository (Reports, Tables, Diagrams, Raw JSONs):** https://github.com/tayier-ai/mcp-tool-search-engineering-case-study
 
 ### Consolidated Benchmark Tables, Raw JSONs & Reproduction Scripts (`90` LLM Runs)

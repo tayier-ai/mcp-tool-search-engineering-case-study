@@ -52,7 +52,7 @@ Côté utilisateur final, le bénéfice est direct : plus besoin d'être expert 
 
 ## 4. Ce que 78 exécutions réelles ont montré (du 1.5B local aux petits modèles cloud)
 
-Pour vérifier si cette approche tient sans payer un modèle géant sur chaque tâche simple, j'ai testé ma passerelle open source (**[`tool-search-codemode-mcp` v1.3.0](https://github.com/tayier-ai/tool-search-codemode-mcp)**) sur **6 LLM (`78` exécutions enregistrées)** avec un catalogue synthétique de 25 outils et une cible déterministe `BenchProxy` (`INV-2026-042` → `PAID`).
+Pour vérifier si cette approche tient sans payer un modèle géant sur chaque tâche simple, j'ai testé ma passerelle open source (**[`tool-search-codemode-mcp` v1.3.1](https://github.com/tayier-ai/tool-search-codemode-mcp)**, campagne de benchmark `v1.3.0`) sur **6 LLM (`78` exécutions enregistrées)** avec un catalogue synthétique de 25 outils et une cible déterministe `BenchProxy` (`INV-2026-042` → `PAID`).
 
 *(Étude technique complète et données brutes : [Dépôt Case Study](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study).)*
 
@@ -70,8 +70,8 @@ Pour vérifier si cette approche tient sans payer un modèle géant sur chaque t
 3. **L'AST ne remplace pas Docker :** en Code Mode (`code_mode_execute`), la validation AST bloque `import`/`open`/`eval` en processus, mais du code multi-tenant non fiable exige une isolation conteneur (Docker/seccomp/gVisor).
 4. **Si vous êtes déjà sur une pile cloud unique :** Antigravity propose le chargement paresseux natif ([docs](https://antigravity.google/docs/mcp)), Anthropic `defer_loading` ([article](https://www.anthropic.com/research/advanced-tool-use)), et OpenAI `tool_search` sur `gpt-5.4+` ([docs](https://developers.openai.com/api/docs/guides/tools-tool-search/)). Utilisez le natif quand il couvre votre besoin ; utilisez une passerelle quand vous mixez modèles locaux, multi-fournisseurs ou Skills à la demande.
 
-## 6. Vérifier le code, les 7 rapports et les données brutes
+## 6. Vérifier le code, les 8 rapports et les données brutes
 
-- **Passerelle Open-Source (`v1.3.0` + `.whl`) :** https://github.com/tayier-ai/tool-search-codemode-mcp · [Release `v1.3.0`](https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.0)
-- **Étude Technique Complète (`7` Rapports, Tables A–F, `8` JSON bruts, `4` Diagrammes) :** https://github.com/tayier-ai/mcp-tool-search-engineering-case-study · [Tableaux Comparatifs](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md)
+- **Passerelle Open-Source (`v1.3.1` + `.whl`) :** https://github.com/tayier-ai/tool-search-codemode-mcp · [Release `v1.3.1`](https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.1)
+- **Étude Technique Complète (`8` Rapports, Tables A–G, `9` JSON bruts, `5` Diagrammes) :** https://github.com/tayier-ai/mcp-tool-search-engineering-case-study · [Tableaux Comparatifs](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md)
 - **Auteur & Portfolio :** **Tayier** — Applied AI & Forward Deployed Engineer · [www.tayier-ia.fr](https://www.tayier-ia.fr) · [GitHub (@tayier-ai)](https://github.com/tayier-ai)
