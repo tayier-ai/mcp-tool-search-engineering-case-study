@@ -3,7 +3,7 @@
 Editorial repository for the technical case study accompanying **[tayier-ai/tool-search-codemode-mcp](https://github.com/tayier-ai/tool-search-codemode-mcp)**.
 
 - **Author & Portfolio:** [www.tayier-ia.fr](https://www.tayier-ia.fr) · [GitHub (@tayier-ai)](https://github.com/tayier-ai)
-- **Software Repository:** [tayier-ai/tool-search-codemode-mcp](https://github.com/tayier-ai/tool-search-codemode-mcp) (`v1.3.1` runtime / `v1.3.0` benchmark campaign)
+- **Software Repository:** [tayier-ai/tool-search-codemode-mcp](https://github.com/tayier-ai/tool-search-codemode-mcp) (`v1.3.2` Open-Core runtime / `v1.3.0` benchmark campaign)
 
 ---
 

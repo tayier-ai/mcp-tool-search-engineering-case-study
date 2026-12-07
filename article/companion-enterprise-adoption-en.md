@@ -55,7 +55,7 @@ Notice what changed for the human user:
 
 ## 4. What 78 real eval runs proved (including where small models work—and fail)
 
-To verify whether this bounded approach works without paying frontier-model prices on every simple workflow, I tested my open-source gateway (**[`tool-search-codemode-mcp` v1.3.1](https://github.com/tayier-ai/tool-search-codemode-mcp)**, `v1.3.0` benchmark campaign) across **6 LLMs (`78` scored runs)** using a synthetic 25-tool catalog and a deterministic `BenchProxy` target (`INV-2026-042` → `PAID`).
+To verify whether this bounded approach works without paying frontier-model prices on every simple workflow, I tested my open-source gateway (**[`tool-search-codemode-mcp` v1.3.2](https://github.com/tayier-ai/tool-search-codemode-mcp)**, `v1.3.0` benchmark campaign) across **6 LLMs (`78` scored runs)** using a synthetic 25-tool catalog and a deterministic `BenchProxy` target (`INV-2026-042` → `PAID`).
 
 *(Full engineering write-up & methodology: [Technical Case Study Repo](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study).)*
 
@@ -76,6 +76,6 @@ To make a trustworthy engineering decision, keep four limits clear:
 
 ## 6. Inspect the code, all 8 reports, and raw data
 
-- **Open-Source Gateway (`v1.3.1` + `.whl`):** https://github.com/tayier-ai/tool-search-codemode-mcp · [Release `v1.3.1`](https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.1)
+- **Open-Source Gateway (`v1.3.2` + `.whl`):** https://github.com/tayier-ai/tool-search-codemode-mcp · [Release `v1.3.2`](https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.2)
 - **Full Case Study (8 Technical Reports, Tables A–G, 9 Raw JSONs, 5 Diagrams):** https://github.com/tayier-ai/mcp-tool-search-engineering-case-study · [Comparison Tables](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md)
 - **Author & Portfolio:** **Tayier** — Applied AI & Forward Deployed Engineer · [www.tayier-ia.fr](https://www.tayier-ia.fr) · [GitHub (@tayier-ai)](https://github.com/tayier-ai)

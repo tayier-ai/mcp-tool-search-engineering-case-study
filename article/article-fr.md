@@ -15,7 +15,7 @@ cover_image: https://raw.githubusercontent.com/tayier-ai/mcp-tool-search-enginee
 - **Ce que j'ai construit :** `tool-search-codemode-mcp`, une passerelle indépendante (6 méta-outils) qui ajoute des Skills à la demande, des erreurs auto-réparatrices, un garde-fou d'ordre et des adaptateurs fournisseurs - utile là où le chargement différé natif n'existe pas (modèles locaux, API économiques, hôtes sans cette fonction).
 - **Ce que j'ai mesuré :** sur 25 outils, l'injection 1 baisse de 21 à 60 % (4B local 9/9, DeepSeek 7/9, petits modèles cloud 45/45 à `T=0.0` et `T=0.7`), avec une latence totale encore plus élevée sur 25 outils ; puis sur une **vraie flotte de `44` serveurs / `411` outils** avec **exécution `stdio` réelle** (zéro stub), la passerelle a réduit le total de tokens d'entrée de **90,2 % sur `gpt-5.4-nano`** (`66 435` → `6 513`) et **91,8 % sur `claude-haiku-5.5`** (`153 250` → `12 588`), tout en contournant une erreur `HTTP 400` qui bloquait le chargement direct sur `gemini-3.8-flash` (`3/3` réussites via la passerelle).
 - **Ce que je n'ai pas fait :** tester dans une boucle interactive d'interface IDE (le test à 411 outils a exécuté la vraie passerelle avec OpenRouter + de vrais serveurs `stdio`), ni comparer directement avec le `defer_loading` natif d'Anthropic/OpenAI.
-- **Liens directs :** [Code source (`v1.3.1`)](https://github.com/tayier-ai/tool-search-codemode-mcp) · [Release `v1.3.1` (`.whl`)](https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.1) · [Étude de cas & 8 rapports](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study) · [Tableaux comparatifs (A–G)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md) · [9 JSON bruts (`90` runs)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data)
+- **Liens directs :** [Code source (`v1.3.2`)](https://github.com/tayier-ai/tool-search-codemode-mcp) · [Release `v1.3.2` (`.whl`)](https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.2) · [Étude de cas & 8 rapports](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study) · [Tableaux comparatifs (A–G)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/blob/main/benchmarks/comparison-tables.md) · [9 JSON bruts (`90` runs)](https://github.com/tayier-ai/mcp-tool-search-engineering-case-study/tree/main/benchmarks/raw-data)
 
 ---
 
@@ -168,7 +168,7 @@ Ce que ce test réel à 411 outils prouve :
 
 ## 6. Questions dures
 
-**Le code est-il réel, ou codé en dur ?** La passerelle est du vrai code (`v1.3.1` pour le runtime packaging sur la base `v1.3.0` benchmarkée) : architecture Clean Architecture avec **`20` tests autonomes (`20 passed` en autonome ; `35 passed` avec la suite privée du monorepo)**. Les 78 premiers runs principaux (`25` outils, plus 1 pré-test isolé `qwen2.5:1.5b` Config C) utilisaient une cible simulée déterministe (`BenchProxy`) pour isoler l'orchestration ; les **12 runs suivants sur `44` vrais serveurs / `411` vrais outils** (`real_411_fleet_benchmark_2026-12-04.json` : `11` complétés + `1` échec `HTTP 400` sur Gemini direct) ont exécuté un **vrai serveur MCP enfant en `stdio` JSON-RPC 2.0** (`target-server-alpha.service_health_ping`, identifiant de serveur anonymisé pour publication) sans aucun stub.
+**Le code est-il réel, ou codé en dur ?** La passerelle est du vrai code (`v1.3.2` Open-Core pour le packaging runtime sur la base `v1.3.0` benchmarkée) : architecture Clean Architecture avec **`20` tests autonomes (`20 passed` en autonome ; `35 passed` avec la suite privée du monorepo)**. Les 78 premiers runs principaux (`25` outils, plus 1 pré-test isolé `qwen2.5:1.5b` Config C) utilisaient une cible simulée déterministe (`BenchProxy`) pour isoler l'orchestration ; les **12 runs suivants sur `44` vrais serveurs / `411` vrais outils** (`real_411_fleet_benchmark_2026-12-04.json` : `11` complétés + `1` échec `HTTP 400` sur Gemini direct) ont exécuté un **vrai serveur MCP enfant en `stdio` JSON-RPC 2.0** (`target-server-alpha.service_health_ping`, identifiant de serveur anonymisé pour publication) sans aucun stub.
 
 **Ça marche dans Antigravity / Cursor / Claude Desktop ?** Partiellement vérifié : j'ai testé localement de bout en bout la commande `stdio` exacte de `mcp_config.json` d'Antigravity (`initialize`, `tools/list`, `skills/list`, `discover`, `read_skill`, `invoke`, `code_mode_execute` sur les 411 outils) et mesuré le cache Antigravity (`54/55` serveurs configurés = `513 189` octets / `498` outils). Le test dans une boucle interactive d'interface Cursor/Claude Desktop reste non vérifié.
 
@@ -215,8 +215,8 @@ Pour rejouer l'expérience (Ollama avec `bonsai-2:4b` et une clé OpenRouter req
 
 ### Dépôts & Release
 
-- **Dépôt Logiciel (Code, `20 passed` autonome / `35 passed` monorepo `v1.3.1`, SDK, CLI) :** https://github.com/tayier-ai/tool-search-codemode-mcp
-- **GitHub Release `v1.3.1` (paquet `.whl`) :** https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.1
+- **Dépôt Logiciel (Code, `20 passed` autonome / `35 passed` monorepo `v1.3.2`, SDK, CLI) :** https://github.com/tayier-ai/tool-search-codemode-mcp
+- **GitHub Release `v1.3.2` (paquet `.whl`) :** https://github.com/tayier-ai/tool-search-codemode-mcp/releases/tag/v1.3.2
 - **Dépôt Étude de Cas (Rapports, Tableaux, Diagrammes, JSON bruts) :** https://github.com/tayier-ai/mcp-tool-search-engineering-case-study
 
 ### Tableaux Consolidés, Données JSON Brutes & Scripts (`90` Exécutions LLM)
